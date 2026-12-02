@@ -1,1870 +1,791 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="th">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>หอศิลป์สุวรรณวิจิตร | Suvarn Fine Art Gallery</title>
-    <meta
-      name="description"
-      content="แกลเลอรีงานศิลปะภาพวาดไทยและต่างประเทศ โทนสีครีมทอง พร้อมระบบสมาชิก ประมูล 5 เลเวล และข้อมูลค่าคอมมิชชั่น"
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Noto+Serif+Thai:wght@600;700&display=swap" rel="stylesheet" />
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-    <style>
-      html, body {
-        font-family: 'Noto Sans Thai', sans-serif;
-        background: #faf8f5;
-        color: #1e1b18;
-        touch-action: manipulation;
-        -webkit-text-size-adjust: 100%;
-        overflow-x: hidden;
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>หอศิลป์สุวรรณวิจิตร — ประมูลและคัดสรรผลงานศิลปะ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f7f4ec;
+      --bg-card: #fffdf9;
+      --gold: #b8923a;
+      --gold-dark: #8c6b22;
+      --gold-soft: #f3ead4;
+      --text-main: #231f1a;
+      --text-muted: #6e6559;
+      --border-soft: #e6dcc6;
+      --shadow-card: 0 8px 24px rgba(45, 34, 14, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.65;
+      padding-bottom: 84px;
+    }
+
+    .app-container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* ==================== หน้า 1: หน้าประมูล / หอศิลป์สุวรรณวิจิตร ==================== */
+    .hero-banner {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+      background: linear-gradient(135deg, #2a2115, #5c4620);
+      min-height: 190px;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .hero-banner img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(20, 15, 8, 0.88) 10%, rgba(20, 15, 8, 0.15) 70%);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      color: #fff;
+    }
+
+    .hero-tag {
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #f3d284;
+      margin-bottom: 4px;
+    }
+
+    .hero-title {
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .article-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .badge-pill {
+      display: inline-block;
+      background: var(--gold-soft);
+      color: var(--gold-dark);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .article-heading {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    .article-card p {
+      font-size: 14px;
+      color: #3d362d;
+      margin-bottom: 12px;
+    }
+
+    .article-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* ส่วนโบนัสสมาชิกใหม่ */
+    .bonus-section {
+      margin-top: 22px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 18px 14px 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .bonus-header-text {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gold-dark);
+      margin-bottom: 14px;
+      padding: 0 6px;
+    }
+
+    .bonus-grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .bonus-poster {
+      background: #fbf8f1;
+      border: 1.5px solid #dec998;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(45, 34, 14, 0.06);
+    }
+
+    .bonus-poster img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .bonus-poster-caption {
+      padding: 8px;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: #f5efe0;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .btn-next-below {
+      display: block;
+      width: 100%;
+      margin-top: 16px;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #c9a248, #9c7827);
+      color: #fff;
+      font-family: 'Prompt', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(156, 120, 39, 0.28);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-next-below:active {
+      transform: scale(0.985);
+      filter: brightness(0.96);
+    }
+
+    /* ==================== หน้า 2: เลือกเลเวลค่าคอมมิชชั่น (10% -> 20%) ==================== */
+    .section-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .btn-back {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      color: var(--text-main);
+      font-family: 'Prompt', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .rule-banner {
+      background: linear-gradient(135deg, #2e2416, #4a391e);
+      color: #fff8e7;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid #c9a248;
+    }
+
+    .rule-banner-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #f6d78b;
+      margin-bottom: 6px;
+    }
+
+    .rule-banner-desc {
+      font-size: 13px;
+      color: #efe4c8;
+      margin-bottom: 10px;
+    }
+
+    .rate-ladder {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .rate-chip {
+      background: rgba(246, 215, 139, 0.18);
+      border: 1px solid rgba(246, 215, 139, 0.45);
+      color: #ffe29a;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .level-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .level-card:hover {
+      border-color: var(--gold);
+    }
+
+    .level-card:active {
+      transform: scale(0.99);
+    }
+
+    .level-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .level-badge {
+      background: var(--gold-soft);
+      color: var(--gold-dark);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 8px;
+    }
+
+    .level-pattern {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .level-name {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .level-meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      margin-top: 4px;
+    }
+
+    .level-price-range {
+      color: #3d362d;
+      font-weight: 500;
+    }
+
+    .level-comm-range {
+      color: var(--gold-dark);
+      font-weight: 700;
+    }
+
+    /* ==================== หน้า 3: หน้าเลือกรูปภาพ ==================== */
+    .artwork-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* กดที่ตัวรูปภาพเท่านั้นเพื่อไปยังหน้ารายละเอียด */
+    .artwork-image-trigger {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #efe8d8;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .artwork-image-trigger img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .artwork-info-grid {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .artwork-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .row-1 .col-left-price {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .row-1 .col-right-comm {
+      font-weight: 700;
+      color: var(--gold-dark);
+    }
+
+    .row-2 {
+      padding-top: 8px;
+      border-top: 1px dashed #e7decb;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* ยอดกดไลฟ์ใจ: แสดงตัวเลขเฉยๆ กดไม่ได้ */
+    .like-display-only {
+      user-select: none;
+      pointer-events: none;
+      font-weight: 500;
+      color: #574e42;
+    }
+
+    /* ==================== หน้า 4: รายละเอียดผลงาน ==================== */
+    .detail-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .detail-box img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .detail-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .detail-kv {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0e8d5;
+      font-size: 14px;
+    }
+
+    /* แถบนำทางด้านล่าง */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0;
+      z-index: 50;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      font-family: 'Prompt', sans-serif;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 12px;
+    }
+
+    .nav-btn.active {
+      color: var(--gold-dark);
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- ==================== หน้า 1: ประมูล / หอศิลป์สุวรรณวิจิตร ==================== -->
+    <section id="view-auction">
+      <div class="hero-banner">
+        <img src="gallery-hero.jpg" alt="นิทรรศการหอพิพิธภัณฑ์และแกลเลอรีศิลปะชั้นสูง" onerror="this.style.display='none'" />
+        <div class="hero-overlay">
+          <div class="hero-tag">SUVARN FINE ART GALLERY · MUSEUM COLLECTION</div>
+          <div class="hero-title">นิทรรศการหอพิพิธภัณฑ์และแกลเลอรีศิลปะชั้นสูง</div>
+        </div>
+      </div>
+
+      <article class="article-card">
+        <div class="badge-pill">สุนทรียะแห่งศิลปะ</div>
+        <h1 class="article-heading">คุณค่าแห่งงานศิลปะและสุนทรียะอันล้ำค่า</h1>
+        <p>งานศิลปะคือมรดกทางปัญญาและจิตวิญญาณที่ส่งต่อผ่านกาลเวลา ในทุกฝีแปรงและแสงเงาคือเรื่องราว ประวัติศาสตร์ และวัฒนธรรมอันล้ำค่า ที่สะท้อนความวิจิตรและความคิดสร้างสรรค์ของมนุษยชาติ</p>
+        <p>ที่หอศิลป์สุวรรณวิจิตร เราได้คัดสรรผลงานศิลปะชั้นครู ทั้งศิลปะไทยดั้งเดิมและศิลปะสากลร่วมสมัย เพื่อให้ท่านได้สัมผัสกับความงามที่ไร้ขอบเขต ไม่ว่าจะเป็นภาพวาดไทยที่เปี่ยมด้วยเอกลักษณ์อันประณีต หรือผลงานต่างประเทศที่โดดเด่นด้วยเทคนิคและอารมณ์อันลึกซึ้ง</p>
+        <p>ทุกชิ้นงานคือประจักษ์พยานแห่งคุณค่าที่ควรค่าแก่การเชิดชูและอนุรักษ์ การได้อยู่ร่วมกับงานศิลปะชั้นเยี่ยมมิเพียงแต่ช่วยยกระดับสุนทรียะแห่งการมองเห็น แต่ยังเป็นการเติมเต็มจิตวิญญาณและสร้างแรงบันดาลใจใหม่ๆ ให้แก่ผู้ที่ได้ชื่นชมและครอบครองอย่างแท้จริง</p>
+      </article>
+
+      <div class="bonus-section">
+        <div class="bonus-header-text">
+          รายละเอียดโบนัสสำหรับสมาชิกใหม่สามารถรับโบนัสได้ 3 ครั้ง สามารถเลือกรับได้เลย
+        </div>
+
+        <div class="bonus-grid-2col">
+          <!-- ฝั่งซ้าย: กลุ่มหลักหมื่น (4 ราคา) -->
+          <div class="bonus-poster">
+            <img src="bonus-10k-80k.jpg" alt="โบนัสสมาชิกใหม่สามารถรับได้แค่ 3 ครั้งเท่านั้น กลุ่มหลักหมื่น" onerror="this.style.display='none'" />
+            <div class="bonus-poster-caption">
+              เติมเงิน 10,000 / 20,000 / 50,000 / 80,000 บาท<br />
+              โบนัส 888 / 1,888 / 4,888 / 7,888 บาท
+            </div>
+          </div>
+
+          <!-- ฝั่งขวา: กลุ่มหลักแสน (6 ราคา พื้นหลังหอพิพิธภัณฑ์มีภาพงานศิลปะ) -->
+          <div class="bonus-poster">
+            <img src="bonus-100k-1m.jpg" alt="โบนัสสมาชิกใหม่สามารถรับได้แค่ 3 ครั้งเท่านั้น กลุ่มหลักแสน" onerror="this.style.display='none'" />
+            <div class="bonus-poster-caption">
+              เติมเงิน 100,000–1,000,000 บาท<br />
+              โบนัส 10,888–148,888 บาท
+            </div>
+          </div>
+        </div>
+
+        <!-- ปุ่มถัดไปอยู่ด้านล่างของรูปทั้งสอง -->
+        <button type="button" class="btn-next-below" id="btnGoToLevels">ถัดไป</button>
+      </div>
+    </section>
+
+    <!-- ==================== หน้า 2: เลือกเลเวลค่าคอมมิชชั่น ==================== -->
+    <section id="view-levels" class="hidden">
+      <div class="section-top-bar">
+        <button type="button" class="btn-back" id="btnBackToAuction">← กลับหน้าประมูล</button>
+        <span style="font-size: 13px; color: var(--text-muted);">เลือกเลเวล (เลเวลละ 3 ภาพ)</span>
+      </div>
+
+      <div class="rule-banner">
+        <div class="rule-banner-title">กติกาค่าคอมมิชชั่นตามเลเวล</div>
+        <div class="rule-banner-desc">
+          ภายในเลเวลเดียวกันทั้ง 3 ภาพจะได้เปอร์เซ็นต์เท่ากันหมด ไม่ว่าจะเลือกราคาไหนในเลเวลนั้น ยิ่งเลเวลสูงเปอร์เซ็นต์ยิ่งขยับขึ้น
+        </div>
+        <div class="rate-ladder">
+          <span class="rate-chip">Lv.1: 10%</span>
+          <span>➔</span>
+          <span class="rate-chip">Lv.2: 12%</span>
+          <span>➔</span>
+          <span class="rate-chip">Lv.3: 14%</span>
+          <span>➔</span>
+          <span class="rate-chip">Lv.4: 16%</span>
+          <span>➔</span>
+          <span class="rate-chip">Lv.5: 20%</span>
+        </div>
+      </div>
+
+      <div id="levelsListContainer"></div>
+    </section>
+
+    <!-- ==================== หน้า 3: หน้าเลือกรูปภาพ ==================== -->
+    <section id="view-artworks" class="hidden">
+      <div class="section-top-bar">
+        <button type="button" class="btn-back" id="btnBackToLevels">← เลือกเลเวล</button>
+        <span id="artworkLevelTitle" style="font-size: 14px; font-weight: 600; color: var(--gold-dark);"></span>
+      </div>
+
+      <div id="artworksListContainer"></div>
+    </section>
+
+    <!-- ==================== หน้า 4: รายละเอียดผลงาน ==================== -->
+    <section id="view-detail" class="hidden">
+      <div class="section-top-bar">
+        <button type="button" class="btn-back" id="btnBackToArtworks">← กลับหน้าเลือกรูปภาพ</button>
+        <span style="font-size: 13px; color: var(--text-muted);">รายละเอียดผลงาน</span>
+      </div>
+
+      <div id="detailCardContainer" class="detail-box"></div>
+    </section>
+  </div>
+
+  <!-- แถบนำทางล่าง -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn" data-nav="auction">หน้าแรก</button>
+    <button type="button" class="nav-btn active" data-nav="levels">ประมูล</button>
+    <button type="button" class="nav-btn" data-nav="artworks">เลือกรูปภาพ</button>
+  </nav>
+
+  <script>
+    // ==================== ข้อมูลเลเวลและราคาผลงาน (3 ภาพต่อเลเวล) ====================
+    const LEVELS_DATA = [
+      {
+        id: 1,
+        badge: 'เลเวล 1',
+        pattern: 'ลายกนกปฐมบท',
+        name: 'เลเวล 1 · กนกปฐมบท',
+        rate: 10,
+        artworks: [
+          { id: 'lv1-1', title: 'กนกปฐมบท ชิ้นที่ 1', price: 2000, participants: 148, likes: 1240, img: 'art-lv1-1.jpg' },
+          { id: 'lv1-2', title: 'กนกปฐมบท ชิ้นที่ 2', price: 10000, participants: 96, likes: 1890, img: 'art-lv1-2.jpg' },
+          { id: 'lv1-3', title: 'กนกปฐมบท ชิ้นที่ 3', price: 20000, participants: 64, likes: 2450, img: 'art-lv1-3.jpg' }
+        ]
+      },
+      {
+        id: 2,
+        badge: 'เลเวล 2',
+        pattern: 'ลายประจำยาม',
+        name: 'เลเวล 2 · ประจำยามวิจิตร',
+        rate: 12,
+        artworks: [
+          { id: 'lv2-1', title: 'ประจำยามวิจิตร ชิ้นที่ 1', price: 30000, participants: 82, likes: 2110, img: 'art-lv2-1.jpg' },
+          { id: 'lv2-2', title: 'ประจำยามวิจิตร ชิ้นที่ 2', price: 50000, participants: 57, likes: 2780, img: 'art-lv2-2.jpg' },
+          { id: 'lv2-3', title: 'ประจำยามวิจิตร ชิ้นที่ 3', price: 80000, participants: 41, likes: 3320, img: 'art-lv2-3.jpg' }
+        ]
+      },
+      {
+        id: 3,
+        badge: 'เลเวล 3',
+        pattern: 'ลายพุ่มข้าวบิณฑ์',
+        name: 'เลเวล 3 · พุ่มข้าวบิณฑ์สยาม',
+        rate: 14,
+        artworks: [
+          { id: 'lv3-1', title: 'พุ่มข้าวบิณฑ์สยาม ชิ้นที่ 1', price: 100000, participants: 53, likes: 3050, img: 'art-lv3-1.jpg' },
+          { id: 'lv3-2', title: 'พุ่มข้าวบิณฑ์สยาม ชิ้นที่ 2', price: 150000, participants: 38, likes: 3890, img: 'art-lv3-2.jpg' },
+          { id: 'lv3-3', title: 'พุ่มข้าวบิณฑ์สยาม ชิ้นที่ 3', price: 200000, participants: 29, likes: 4520, img: 'art-lv3-3.jpg' }
+        ]
+      },
+      {
+        id: 4,
+        badge: 'เลเวล 4',
+        pattern: 'ลายบัวแก้วมณี',
+        name: 'เลเวล 4 · บัวแก้วมณี',
+        rate: 16,
+        artworks: [
+          { id: 'lv4-1', title: 'บัวแก้วมณี ชิ้นที่ 1', price: 300000, participants: 34, likes: 4190, img: 'art-lv4-1.jpg' },
+          { id: 'lv4-2', title: 'บัวแก้วมณี ชิ้นที่ 2', price: 450000, participants: 22, likes: 5120, img: 'art-lv4-2.jpg' },
+          { id: 'lv4-3', title: 'บัวแก้วมณี ชิ้นที่ 3', price: 500000, participants: 19, likes: 5840, img: 'art-lv4-3.jpg' }
+        ]
+      },
+      {
+        id: 5,
+        badge: 'เลเวล 5',
+        pattern: 'ลายช่อฟ้าสุวรรณ',
+        name: 'เลเวล 5 · ช่อฟ้าสุวรรณ',
+        rate: 20,
+        artworks: [
+          { id: 'lv5-1', title: 'ช่อฟ้าสุวรรณ ชิ้นที่ 1', price: 650000, participants: 17, likes: 6210, img: 'art-lv5-1.jpg' },
+          { id: 'lv5-2', title: 'ช่อฟ้าสุวรรณ ชิ้นที่ 2', price: 800000, participants: 14, likes: 7340, img: 'art-lv5-2.jpg' },
+          { id: 'lv5-3', title: 'ช่อฟ้าสุวรรณ ชิ้นที่ 3', price: 1000000, participants: 11, likes: 8950, img: 'art-lv5-3.jpg' }
+        ]
       }
-      input, select, textarea {
-        font-size: 16px !important;
-      }
-      .font-editorial {
-        font-family: 'Noto Serif Thai', 'Cormorant Garamond', serif;
-      }
-      @keyframes marquee {
-        0% { transform: translateX(0); }
-        100% { transform: translateX(-50%); }
-      }
-      .marquee-track {
-        display: flex;
-        width: max-content;
-        animation: marquee 70s linear infinite;
-      }
-      .marquee-track.paused {
-        animation-play-state: paused;
-      }
-      .btn-gold-cta {
-        background: linear-gradient(135deg, #d7b244 0%, #c59b27 50%, #a87f14 100%);
-        color: #1e1b18;
-        border: 1.5px solid #8c6a10;
-        box-shadow: 0 6px 18px rgba(140, 106, 16, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.55);
-      }
-      .btn-gold-cta:hover {
-        filter: brightness(1.03);
-      }
-      .gallery-frame-ornament {
-        background-image:
-          linear-gradient(to right, #c59b27 14px, transparent 14px),
-          linear-gradient(to bottom, #c59b27 14px, transparent 14px),
-          linear-gradient(to left, #c59b27 14px, transparent 14px),
-          linear-gradient(to top, #c59b27 14px, transparent 14px);
-        background-position: top 8px left 8px, top 8px left 8px, top 8px right 8px, top 8px right 8px;
-        background-size: 14px 14px;
-        background-repeat: no-repeat;
-      }
-    </style>
-  </head>
-  <body class="min-h-screen flex flex-col bg-[#FAF8F5] text-[#1E1B18] pb-16">
-    <div id="app"></div>
+    ];
 
-    <script>
-      const IMG_BASE = './';
-      const LINE_URL = 'https://lin.ee/n2l2Qqx';
-      const ADMIN_PASSCODE = '195466';
-      const MUSEUM_VALUE_IMG = IMG_BASE + 'watermarked_img_4025394870190870566.jpg';
+    // สถานะปัจจุบันและตำแหน่ง Scroll ของหน้าเลือกรูปภาพ
+    let currentLevelId = 1;
+    let artworkScrollY = 0;
 
-      const ART_VALUE_COPY = {
-        heading: 'คุณค่าแห่งงานศิลปะและสุนทรียะอันล้ำค่า',
-        paragraphs: [
-          'งานศิลปะคือมรดกทางปัญญาและจิตวิญญาณที่ส่งต่อผ่านกาลเวลา ในทุกฝีแปรงและแสงเงาคือเรื่องราว ประวัติศาสตร์ และวัฒนธรรมอันล้ำค่า ที่สะท้อนความวิจิตรและความคิดสร้างสรรค์ของมนุษยชาติ',
-          'ที่หอศิลป์สุวรรณวิจิตร เราได้คัดสรรผลงานศิลปะชั้นครู ทั้งศิลปะไทยดั้งเดิมและศิลปะสากลร่วมสมัย เพื่อให้ท่านได้สัมผัสกับความงามที่ไร้ขอบเขต ไม่ว่าจะเป็นภาพวาดไทยที่เปี่ยมด้วยเอกลักษณ์อันประณีต หรือผลงานต่างประเทศที่โดดเด่นด้วยเทคนิคและอารมณ์อันลึกซึ้ง',
-          'ทุกชิ้นงานคือประจักษ์พยานแห่งคุณค่าที่ควรค่าแก่การเชิดชูและอนุรักษ์ การได้อยู่ร่วมกับงานศิลปะชั้นเยี่ยมมิเพียงแต่ช่วยยกระดับสุนทรียะแห่งการมองเห็น แต่ยังเป็นการเติมเต็มจิตวิญญาณและสร้างแรงบันดาลใจใหม่ๆ ให้แก่ผู้ที่ได้ชื่นชมและครอบครองอย่างแท้จริง',
-        ],
-      };
+    const views = {
+      auction: document.getElementById('view-auction'),
+      levels: document.getElementById('view-levels'),
+      artworks: document.getElementById('view-artworks'),
+      detail: document.getElementById('view-detail')
+    };
 
-      const firebaseConfig = {
-        apiKey: "AIzaSyDpj61jqYSncoxDhXZUa7asWcnVlcGB_3k",
-        authDomain: "suvarn-gallery.firebaseapp.com",
-        projectId: "suvarn-gallery",
-        storageBucket: "suvarn-gallery.firebasestorage.app",
-        messagingSenderId: "995042891614",
-        appId: "1:995042891614:web:8ba68d344b1c13d8f8a1cf",
-        measurementId: "G-G85BF7MGVP"
-      };
+    const formatNum = (n) => Number(n).toLocaleString('th-TH');
+    const calcCommission = (price, rate) => Math.round((price * rate) / 100);
 
-      let db = null;
-      try {
-        if (window.firebase) {
-          const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
-          db = firebase.firestore(app);
-        }
-      } catch (err) {
-        console.error('Firebase init error:', err);
+    function showView(viewName, restoreArtworkScroll = false) {
+      // บันทึกตำแหน่ง scroll ของหน้าเลือกรูปภาพก่อนสลับออก
+      if (!views.artworks.classList.contains('hidden') && viewName !== 'artworks') {
+        artworkScrollY = window.scrollY;
       }
 
-      const ICONS = {
-        crown: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>`,
-        shieldCheck: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`,
-        wallet: `<svg class="w-4 h-4 shrink-0 text-[#8C6A10]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>`,
-        transit: `<svg class="w-4 h-4 shrink-0 text-[#8C6A10]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
-        plusCircle: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`,
-        arrowUpCircle: `<svg class="w-4 h-4 shrink-0 text-[#8C6A10]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg>`,
-        barChart: `<svg class="w-4 h-4 shrink-0 text-[#8C6A10]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
-        lock: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
-        headset: `<svg class="w-4 h-4 shrink-0 text-[#8C6A10]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`,
-        key: `<svg class="w-4 h-4 shrink-0 text-[#8C6A10]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>`,
-        bank: `<svg class="w-4 h-4 shrink-0 text-[#8C6A10]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 22 7 12 2"/><line x1="6" y1="11" x2="6" y2="17"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/><line x1="18" y1="11" x2="18" y2="17"/><line x1="3" y1="21" x2="21" y2="21"/></svg>`,
-        receipt: `<svg class="w-4 h-4 shrink-0 text-[#8C6A10]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>`,
-        chevronRight: `<svg class="w-4 h-4 shrink-0 text-[#8C6A10]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`,
-        arrowLeft: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`,
-        heart: `<svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
-        heartFilled: `<svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
-        navHome: `<svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
-        navAuction: `<svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 12.5-8 8a2.119 2.119 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></svg>`,
-        navTimer: `<svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M10 2h4"/></svg>`,
-        navAccount: `<svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
-        eyeOpen: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
-        eyeClosed: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>`,
-        search: `<svg class="w-4 h-4 shrink-0 text-[#8C6A10]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
-        alertCircle: `<svg class="w-4 h-4 shrink-0 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
-        logout: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
-      };
-
-      const KEYS = {
-        USERS: 'sv_standalone_users_v1',
-        SESSION: 'sv_standalone_session_v1',
-        WORKSPACES: 'sv_standalone_ws_v1',
-        AUCTIONS: 'sv_standalone_auctions_v1',
-        ALERTS: 'sv_standalone_alerts_v1',
-        TAB_VIEW: 'sv_standalone_tab_view_v1',
-        TAB_ADMIN: 'sv_standalone_tab_admin_v1',
-        TAB_PANEL: 'sv_standalone_tab_panel_v1',
-      };
-
-      const ARTWORKS = [
-        { id: 'art-th-01', accessionNo: 'SV-TH-2026-01', titleTh: 'วิหารทองอรุณและบัวบูชา', artistTh: 'อ.สุรศักดิ์ พงษ์ไพบูลย์', origin: 'thai', originLabel: 'ศิลปะไทย', owner: 'คุณพิพัฒน์ วงศ์สุวรรณ', commissionBaht: 48000, estimatedValueBaht: 480000, imageUrl: IMG_BASE + 'paint_thai_golden_pavilion_1795220691183.jpg', description: 'จิตรกรรมไทยร่วมสมัยผสานสถาปัตยกรรมอยุธยากับแสงอรุณรุ่งบนผืนน้ำ ถ่ายทอดความสงบงามและความศรัทธาที่ดำรงอยู่เหนือกาลเวลา' },
-        { id: 'art-intl-01', accessionNo: 'SV-INT-2026-02', titleTh: 'แสงทองแห่งคลองแกรนด์คาแนล เวนิส', artistTh: 'มาร์โก เบลลินี', origin: 'international', originLabel: 'ศิลปะต่างประเทศ', owner: 'คอลเลกชัน เอเลนา รอสโตวา', commissionBaht: 85000, estimatedValueBaht: 850000, imageUrl: IMG_BASE + 'paint_intl_venice_canal_1795220754100.jpg', description: 'ทิวทัศน์เมืองเวนิสยามอาทิตย์อัสดงสะท้อนผิวน้ำด้วยฝีแปรงอิมเพรสชันนิสม์อันละเมียดละไม เผยความโรแมนติกของแสงและเงา' },
-        { id: 'art-th-02', accessionNo: 'SV-TH-2026-03', titleTh: 'สายน้ำเจ้าพระยายามสนธยา', artistTh: 'รสลินทร์ จิตรกรชัย', origin: 'thai', originLabel: 'ศิลปะไทย', owner: 'คุณนลินี เตชะไพบูลย์', commissionBaht: 52500, estimatedValueBaht: 525000, imageUrl: IMG_BASE + 'paint_thai_chaophraya_twilight_1795220691075.jpg', description: 'วิถีชีวิตสายน้ำเจ้าพระยา เรือไม้สักแล่นผ่านเงาพระปรางค์วัดอรุณยามสนธยา สื่อถึงสายสัมพันธ์อันอบอุ่นระหว่างผู้คนกับแม่น้ำ' },
-        { id: 'art-intl-02', accessionNo: 'SV-INT-2026-04', titleTh: 'หุ่นนิ่งโบตั๋นขาวและเครื่องทองเหลืองโบราณ', artistTh: 'แคลร์ ดูบัวส์', origin: 'international', originLabel: 'ศิลปะต่างประเทศ', owner: 'Mr. Henrik Lindqvist', commissionBaht: 64000, estimatedValueBaht: 640000, imageUrl: IMG_BASE + 'paint_intl_peonies_brass_1795220710286.jpg', description: 'หุ่นนิ่งดอกโบตั๋นสีงาช้างในแจกันพอร์ซเลนคู่ผลมะเดื่อและเข็มทิศทองเหลือง สะท้อนความบริสุทธิ์และความงดงามที่นิ่งสงบ' },
-        { id: 'art-th-03', accessionNo: 'SV-TH-2026-05', titleTh: 'ม่านหมอกล้านนาและนาขั้นบันไดสีทอง', artistTh: 'ธนากร ศรีล้านนา', origin: 'thai', originLabel: 'ศิลปะไทย', owner: 'มูลนิธิศิลปวัฒนธรรมเชียงใหม่', commissionBaht: 42000, estimatedValueBaht: 420000, imageUrl: IMG_BASE + 'paint_thai_lanna_terraces_1795220691245.jpg', description: 'ขุนเขาภาคเหนือยามเช้าที่ผืนหมอกโอบล้อมนาขั้นบันไดต้องแสงทอง เปรียบเสมือนความอุดมสมบูรณ์และภูมิปัญญาชาวล้านนา' },
-        { id: 'art-intl-03', accessionNo: 'SV-INT-2026-06', titleTh: 'ศาลาฤดูใบไม้ร่วงแห่งเกียวโต', artistTh: 'เคนจิ ทาคาฮาชิ', origin: 'international', originLabel: 'ศิลปะต่างประเทศ', owner: 'Sato Heritage Gallery', commissionBaht: 72000, estimatedValueBaht: 720000, imageUrl: IMG_BASE + 'paint_intl_kyoto_pavilion_1795220754160.jpg', description: 'พู่กันหมึกญี่ปุ่นผสานเมฆทองคำเปลวและใบเมเปิลสีชาดแบบวาบิ-ซาบิ ถ่ายทอดความงามของฤดูกาลที่แปรเปลี่ยนอย่างละเมียดละไม' },
-        { id: 'art-th-04', accessionNo: 'SV-TH-2026-07', titleTh: 'ธารน้ำตกมรกตและเอื้องผึ้งป่าหิมพานต์', artistTh: 'อรุณพงษ์ วนาศิลป์', origin: 'thai', originLabel: 'ศิลปะไทย', owner: 'คุณศิริพร รัตนมงคล', commissionBaht: 36000, estimatedValueBaht: 360000, imageUrl: IMG_BASE + 'paint_thai_emerald_waterfall_1795220691784.jpg', description: 'น้ำตกมรกตไหลผ่านโขดหินมอสและกล้วยไม้ป่าภายใต้ลำแสงทองยามเช้า สะท้อนความบริสุทธิ์และความมีชีวิตชีวาแห่งผืนป่า' },
-        { id: 'art-intl-04', accessionNo: 'SV-INT-2026-08', titleTh: 'ชายฝั่งอามัลฟียามแสงแดดสีทอง', artistTh: 'อันโตนิโอ เฟร์รารา', origin: 'international', originLabel: 'ศิลปะต่างประเทศ', owner: 'Fondazione Arte Napoli', commissionBaht: 68000, estimatedValueBaht: 680000, imageUrl: IMG_BASE + 'paint_intl_amalfi_coast_1795220692030.jpg', description: 'หมู่บ้านริมหน้าผาอามัลฟีอาบแสงแดดเมดิเตอร์เรเนียนเหนือทะเลสีคราม เต็มไปด้วยพลังชีวิตและสีสันอันงดงาม' },
-        { id: 'art-th-05', accessionNo: 'SV-TH-2026-09', titleTh: 'โคมยี่เป็งและกระทงสายแห่งอโยธยา', artistTh: 'กิตติภพ สุวรรณธาดา', origin: 'thai', originLabel: 'ศิลปะไทย', owner: 'คุณธนัท ดำรงค์ศิลป์', commissionBaht: 92000, estimatedValueBaht: 920000, imageUrl: IMG_BASE + 'paint_thai_ayutthaya_lanterns_1795220690967.jpg', description: 'โคมไฟสีทองเหนือพระปรางค์วัดโบราณและเงากระทงดอกบัวบนผิวน้ำ สื่อถึงแสงสว่างแห่งปัญญาและความเจริญรุ่งเรือง' },
-        { id: 'art-intl-05', accessionNo: 'SV-INT-2026-10', titleTh: 'เรือนกระจกหลวงแห่งเวียนนา', artistTh: 'ฟรานซ์ ฟอน ไฮเดน', origin: 'international', originLabel: 'ศิลปะต่างประเทศ', owner: 'Belvedere Kunsthandel', commissionBaht: 110000, estimatedValueBaht: 1100000, imageUrl: IMG_BASE + 'paint_intl_vienna_conservatory_1795220691736.jpg', description: 'ซุ้มโค้งกระจกสูงตระหง่านและประติมากรรมหินอ่อนต้องแสงบ่ายสีทอง งดงามด้วยสัดส่วนสถาปัตยกรรมอันสง่างาม' },
-        { id: 'art-th-06', accessionNo: 'SV-TH-2026-11', titleTh: 'หงส์สุวรรณในสระบัวหิมพานต์', artistTh: 'ครูช่างปราณีต จิตรกรรมไทย', origin: 'thai', originLabel: 'ศิลปะไทย', owner: 'มูลนิธิอนุรักษ์ศิลป์ไทย', commissionBaht: 78000, estimatedValueBaht: 780000, imageUrl: IMG_BASE + 'paint_thai_himmapan_swan_1795220754660.jpg', description: 'หงส์ขาวทรงเครื่องกลางสระบัวทองคำท่ามกลางเมฆลายกนกเปลวโบราณ สัญลักษณ์แห่งความสง่างามและเกียรติยศอันวิจิตร' },
-        { id: 'art-intl-06', accessionNo: 'SV-INT-2026-12', titleTh: 'ฟยอร์ดนอร์ดิกยามอาทิตย์อัสดงสีทอง', artistTh: 'เอริก โซลเบิร์ก', origin: 'international', originLabel: 'ศิลปะต่างประเทศ', owner: 'Oslo Fine Collectors Guild', commissionBaht: 76000, estimatedValueBaht: 760000, imageUrl: IMG_BASE + 'paint_intl_nordic_fjord_1795220755255.jpg', description: 'ยอดเขาหิมะสะท้อนแสงแชมเปญลงบนผืนน้ำฟยอร์ดที่นิ่งราวกระจกเงา มอบความสงบเยือกเย็นและยิ่งใหญ่ในเวลาเดียวกัน' },
-        { id: 'art-th-07', accessionNo: 'SV-TH-2026-13', titleTh: 'เจดีย์สุโขทัยในสายหมอกอรุณ', artistTh: 'อ.กิตติศักดิ์ สุโขทัย', origin: 'thai', originLabel: 'ศิลปะไทย', owner: 'คุณปรเมศวร์ สุโขทัยกุล', commissionBaht: 58000, estimatedValueBaht: 580000, imageUrl: IMG_BASE + 'paint_thai_sukhothai_stupa_1795220691422.jpg', description: 'มหาเจดีย์ทรงพุ่มข้าวบิณฑ์แห่งสุโขทัยท่ามกลางสายหมอกบางยามเช้า สะท้อนรากเหง้าศิลปกรรมอันทรงคุณค่าของแผ่นดิน' },
-        { id: 'art-intl-07', accessionNo: 'SV-INT-2026-14', titleTh: 'ถนนโอเปร่ากรุงปารีสหลังสายฝน', artistTh: 'ฌอง-ลุค มาร์แตง', origin: 'international', originLabel: 'ศิลปะต่างประเทศ', owner: 'Galerie Champs-Élysées', commissionBaht: 54000, estimatedValueBaht: 540000, imageUrl: IMG_BASE + 'paint_intl_paris_boulevard_1795220691248.jpg', description: 'ถนนหน้าโรงอุปรากรปารีสหลังฝนซาสะท้อนแสงโคมไฟสีทองอุ่น ให้ความรู้สึกคลาสสิกและมีเสน่ห์เหนือกาลเวลา' },
-        { id: 'art-th-08', accessionNo: 'SV-TH-2026-15', titleTh: 'กระบวนพยุหยาตราทางชลมารคสุวรรณ', artistTh: 'ศ.ดร.วิจิตร บวรศิลป์', origin: 'thai', originLabel: 'ศิลปะไทย', owner: 'หอศิลป์สุวรรณวิจิตร', commissionBaht: 160000, estimatedValueBaht: 1600000, imageUrl: IMG_BASE + 'paint_thai_royal_barge_1795220691574.jpg', description: 'เรือพระที่นั่งสุพรรณหงส์เคลื่อนผ่านแสงอาทิตย์สีทองเหนือเจ้าพระยา ถ่ายทอดความวิจิตรตระการตาแห่งศิลปะชั้นสูงของไทย' },
-        { id: 'art-intl-08', accessionNo: 'SV-INT-2026-16', titleTh: 'คฤหาสน์ทัสคานีท่ามกลางทิวสนทอง', artistTh: 'ลอเรนโซ คอนติ', origin: 'international', originLabel: 'ศิลปะต่างประเทศ', owner: 'Casa d’Arte Firenze', commissionBaht: 49000, estimatedValueBaht: 490000, imageUrl: IMG_BASE + 'paint_intl_tuscany_villa_1795220754179.jpg', description: 'แนวต้นสนไซเปรสสู่คฤหาสน์หินทัสคานีอาบแสงแห่งฤดูเก็บเกี่ยว สื่อถึงความอบอุ่นและความสงบงามแห่งชนบทอิตาลี' },
-        { id: 'art-th-09', accessionNo: 'SV-TH-2026-17', titleTh: 'ตลาดน้ำยามเช้าและดอกบัวสยาม', artistTh: 'อรุณวรรณ ศิลป์สยาม', origin: 'thai', originLabel: 'ศิลปะไทย', owner: 'คุณสุภาวดี เจริญวัฒนา', commissionBaht: 31000, estimatedValueBaht: 310000, imageUrl: IMG_BASE + 'paint_thai_floating_market_1795220691470.jpg', description: 'เรือพายบรรทุกดอกบัวชมพูและผลไม้ท่ามกลางหมอกเช้าเหนือผิวน้ำ ถ่ายทอดความงดงามของวัฒนธรรมสายน้ำและความอุดมสมบูรณ์' },
-        { id: 'art-intl-09', accessionNo: 'SV-INT-2026-18', titleTh: 'กองเรือสำเภายุคทองแห่งดัตช์', artistTh: 'เฮนดริก ฟาน เดอร์ เบิร์ก', origin: 'international', originLabel: 'ศิลปะต่างประเทศ', owner: 'Rijkscollectie Rotterdam', commissionBaht: 128000, estimatedValueBaht: 1280000, imageUrl: IMG_BASE + 'paint_intl_dutch_galleon_1795220691745.jpg', description: 'เรือใบสำเภาหลวงยุคทองฝ่าเกลียวคลื่นภายใต้แสงเงาแบบดัตช์มาสเตอร์ สะท้อนจิตวิญญาณแห่งการเดินทางและเสรีภาพ' },
-        { id: 'art-th-10', accessionNo: 'SV-TH-2026-19', titleTh: 'ลายรดน้ำกินรีป่าหิมพานต์ทองคำ', artistTh: 'ครูช่างศิลป์รัตนโกสินทร์', origin: 'thai', originLabel: 'ศิลปะไทย', owner: 'คลังสมบัติหอศิลป์สุวรรณวิจิตร', commissionBaht: 96000, estimatedValueBaht: 960000, imageUrl: IMG_BASE + 'paint_thai_kinnaree_gold_1795220691843.jpg', description: 'ศิลปะลายรดน้ำปิดทองคำเปลวแท้บนพื้นรักดำถ่ายทอดกินรีป่าหิมพานต์ เผยความอ่อนช้อยและความประณีตขั้นสูงสุดของช่างศิลป์' },
-        { id: 'art-intl-10', accessionNo: 'SV-INT-2026-20', titleTh: 'ทะเลสาบแอลป์ยามรุ่งอรุณสีทอง', artistTh: 'วิลเฮล์ม เวเบอร์', origin: 'international', originLabel: 'ศิลปะต่างประเทศ', owner: 'Zürich Kunststiftung', commissionBaht: 82000, estimatedValueBaht: 820000, imageUrl: IMG_BASE + 'paint_intl_swiss_alpine_1795220754005.jpg', description: 'ขุนเขาแอลป์สะท้อนเงาเหนือผืนน้ำสีครามใสในยามรุ่งอรุณ สื่อถึงความบริสุทธิ์และความสงบนิ่งอันน่าประทับใจ' },
-        { id: 'art-th-11', accessionNo: 'SV-TH-2026-21', titleTh: 'โพธิ์ทองแห่งความสงบนิรันดร์', artistTh: 'ปราโมทย์ วรรณศิลป์', origin: 'thai', originLabel: 'ศิลปะไทย', owner: 'คุณวรินทร กาญจนศิลป์', commissionBaht: 45000, estimatedValueBaht: 450000, imageUrl: IMG_BASE + 'paint_thai_golden_bodhi_1795220691214.jpg', description: 'ร่มเงาต้นพระศรีมหาโพธิ์ใบสีทองอร่ามแผ่กิ่งก้านปกคลุมลานธรรม สื่อถึงความร่มเย็นและความสงบสุขภายในจิตใจ' },
-      ];
-
-      const LEVELS = [
-        { level: 1, name: 'เลเวล 1 · กนกปฐมบท', motif: 'ลายกนกเปลว', priceRange: '1,000 – 15,000 บาท', commRange: '150 – 1,500 บาท' },
-        { level: 2, name: 'เลเวล 2 · ประจำยามวิจิตร', motif: 'ลายประจำยาม', priceRange: '20,000 – 60,000 บาท', commRange: '2,400 – 7,200 บาท' },
-        { level: 3, name: 'เลเวล 3 · พุ่มข้าวบิณฑ์สยาม', motif: 'ลายพุ่มข้าวบิณฑ์', priceRange: '80,000 – 150,000 บาท', commRange: '10,400 – 21,000 บาท' },
-        { level: 4, name: 'เลเวล 4 · บัวแก้วมณี', motif: 'ลายบัวแก้วมณี', priceRange: '200,000 – 450,000 บาท', commRange: '30,000 – 67,500 บาท' },
-        { level: 5, name: 'เลเวล 5 · ช่อฟ้าสุวรรณ', motif: 'ลายช่อฟ้าสุวรรณ', priceRange: '600,000 – 1,000,000 บาท', commRange: '96,000 – 160,000 บาท' },
-      ];
-
-      const DEFAULT_AUCTIONS = [
-        { id: 'lv1-0', slotIndex: 0, level: 1, titleTh: 'ตลาดน้ำยามเช้าและดอกบัวสยาม', artistTh: 'อรุณวรรณ ศิลป์สยาม', priceBaht: 1000, commissionBaht: 150, durationMinutes: 5, participants: 2140, likes: 12480, imageUrl: ARTWORKS[16].imageUrl },
-        { id: 'lv1-1', slotIndex: 1, level: 1, titleTh: 'หุ่นนิ่งโบตั๋นขาวและเครื่องทองเหลือง', artistTh: 'แคลร์ ดูบัวส์', priceBaht: 5000, commissionBaht: 600, durationMinutes: 8, participants: 2480, likes: 18920, imageUrl: ARTWORKS[3].imageUrl },
-        { id: 'lv1-2', slotIndex: 2, level: 1, titleTh: 'ม่านหมอกล้านนาและนาขั้นบันไดสีทอง', artistTh: 'ธนากร ศรีล้านนา', priceBaht: 15000, commissionBaht: 1500, durationMinutes: 10, participants: 2890, likes: 24650, imageUrl: ARTWORKS[4].imageUrl },
-        { id: 'lv2-0', slotIndex: 0, level: 2, titleTh: 'ถนนโอเปร่ากรุงปารีสหลังสายฝน', artistTh: 'ฌอง-ลุค มาร์แตง', priceBaht: 20000, commissionBaht: 2400, durationMinutes: 12, participants: 3120, likes: 31400, imageUrl: ARTWORKS[13].imageUrl },
-        { id: 'lv2-1', slotIndex: 1, level: 2, titleTh: 'สายน้ำเจ้าพระยายามสนธยา', artistTh: 'รสลินทร์ จิตรกรชัย', priceBaht: 40000, commissionBaht: 4800, durationMinutes: 15, participants: 3540, likes: 38750, imageUrl: ARTWORKS[2].imageUrl },
-        { id: 'lv2-2', slotIndex: 2, level: 2, titleTh: 'ชายฝั่งอามัลฟียามแสงแดดสีทอง', artistTh: 'อันโตนิโอ เฟร์รารา', priceBaht: 60000, commissionBaht: 7200, durationMinutes: 18, participants: 3980, likes: 44200, imageUrl: ARTWORKS[7].imageUrl },
-        { id: 'lv3-0', slotIndex: 0, level: 3, titleTh: 'ธารน้ำตกมรกตและเอื้องผึ้งป่าหิมพานต์', artistTh: 'อรุณพงษ์ วนาศิลป์', priceBaht: 80000, commissionBaht: 10400, durationMinutes: 20, participants: 4250, likes: 52800, imageUrl: ARTWORKS[6].imageUrl },
-        { id: 'lv3-1', slotIndex: 1, level: 3, titleTh: 'ศาลาฤดูใบไม้ร่วงแห่งเกียวโต', artistTh: 'เคนจิ ทาคาฮาชิ', priceBaht: 120000, commissionBaht: 15600, durationMinutes: 23, participants: 4690, likes: 61300, imageUrl: ARTWORKS[5].imageUrl },
-        { id: 'lv3-2', slotIndex: 2, level: 3, titleTh: 'โคมยี่เป็งและกระทงสายแห่งอโยธยา', artistTh: 'กิตติภพ สุวรรณธาดา', priceBaht: 150000, commissionBaht: 21000, durationMinutes: 25, participants: 5120, likes: 68900, imageUrl: ARTWORKS[8].imageUrl },
-        { id: 'lv4-0', slotIndex: 0, level: 4, titleTh: 'เรือนกระจกหลวงแห่งเวียนนา', artistTh: 'ฟรานซ์ ฟอน ไฮเดน', priceBaht: 200000, commissionBaht: 30000, durationMinutes: 28, participants: 5640, likes: 76400, imageUrl: ARTWORKS[9].imageUrl },
-        { id: 'lv4-1', slotIndex: 1, level: 4, titleTh: 'หงส์สุวรรณในสระบัวหิมพานต์', artistTh: 'ครูช่างปราณีต จิตรกรรมไทย', priceBaht: 320000, commissionBaht: 48000, durationMinutes: 30, participants: 6180, likes: 84900, imageUrl: ARTWORKS[10].imageUrl },
-        { id: 'lv4-2', slotIndex: 2, level: 4, titleTh: 'ฟยอร์ดนอร์ดิกยามอาทิตย์อัสดงสีทอง', artistTh: 'เอริก โซลเบิร์ก', priceBaht: 450000, commissionBaht: 67500, durationMinutes: 33, participants: 6750, likes: 92500, imageUrl: ARTWORKS[11].imageUrl },
-        { id: 'lv5-0', slotIndex: 0, level: 5, titleTh: 'ลายรดน้ำกินรีป่าหิมพานต์ทองคำ', artistTh: 'ครูช่างศิลป์รัตนโกสินทร์', priceBaht: 600000, commissionBaht: 96000, durationMinutes: 35, participants: 7420, likes: 108600, imageUrl: ARTWORKS[18].imageUrl },
-        { id: 'lv5-1', slotIndex: 1, level: 5, titleTh: 'กองเรือสำเภายุคทองแห่งดัตช์', artistTh: 'เฮนดริก ฟาน เดอร์ เบิร์ก', priceBaht: 800000, commissionBaht: 128000, durationMinutes: 38, participants: 8150, likes: 126400, imageUrl: ARTWORKS[17].imageUrl },
-        { id: 'lv5-2', slotIndex: 2, level: 5, titleTh: 'กระบวนพยุหยาตราทางชลมารคสุวรรณ', artistTh: 'ศ.ดร.วิจิตร บวรศิลป์', priceBaht: 1000000, commissionBaht: 160000, durationMinutes: 40, participants: 9280, likes: 148900, imageUrl: ARTWORKS[14].imageUrl },
-      ];
-
-      const BANK_LIST = [
-        'ธนาคารกสิกรไทย (KBANK)',
-        'ธนาคารไทยพาณิชย์ (SCB)',
-        'ธนาคารกรุงเทพ (BBL)',
-        'ธนาคารกรุงไทย (KTB)',
-        'ธนาคารกรุงศรีอยุธยา (BAY)',
-        'ธนาคารทหารไทยธนชาต (TTB)',
-        'ธนาคารออมสิน (GSB)',
-        'ธนาคารเพื่อการเกษตรและสหกรณ์การเกษตร (BAAC)',
-        'ธนาคารอาคารสงเคราะห์ (GHB)',
-        'ธนาคารซีไอเอ็มบี ไทย (CIMB)',
-        'ธนาคารยูโอบี (UOB)',
-        'ธนาคารแลนด์ แอนด์ เฮ้าส์ (LH Bank)',
-        'ธนาคารทิสโก้ (TISCO)',
-        'ธนาคารเกียรตินาคินภัทร (KKP)',
-        'ธนาคารอิสลามแห่งประเทศไทย (IBANK)',
-        'ธนาคารไอซีบีซี ไทย (ICBC)',
-      ];
-
-      const readLS = (k, fallback) => {
-        try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; }
-      };
-      const writeLS = (k, v) => {
-        try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
-      };
-      const fmt = (n) => new Intl.NumberFormat('th-TH').format(n || 0);
-      const deriveId = (p) => 'SV-' + String(p).replace(/\D/g, '').slice(-6).padStart(6, '0');
-      const maskBank = (num) => {
-        const d = String(num || '').replace(/\D/g, '');
-        return d.length >= 4 ? '•••• ••' + d.slice(-4, -1) + '*' : '•••• ••••';
-      };
-      const escHtml = (s) => String(s ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-
-      function getArtworkMeaning(item) {
-        const found = ARTWORKS.find((a) => a.titleTh === item.titleTh || a.imageUrl === item.imageUrl);
-        if (found && found.description) return found.description;
-        return `ผลงานภาพวาด "${item.titleTh}" โดย ${item.artistTh} ที่คัดสรรมาจัดแสดงในหอศิลป์สุวรรณวิจิตร ถ่ายทอดความวิจิตรทางฝีแปรงและสุนทรียะแห่งศิลปะอย่างลึกซึ้ง`;
-      }
-
-      const newWorkspace = (phone) => ({
-        phone,
-        memberId: deriveId(phone),
-        vipLevel: 1,
-        suspended: false,
-        totalBalanceBaht: 0,
-        transactionBalanceBaht: 0,
-        withdrawalPin: null,
-        bankAccount: null,
-        lockedLevels: [],
-        lockedItemIds: [],
-        txHistory: [],
-        activeBid: null,
-        lastSettledItem: null,
+      Object.keys(views).forEach((key) => {
+        views[key].classList.toggle('hidden', key !== viewName);
       });
 
-      function normalizeWorkspace(phone, raw) {
-        const base = newWorkspace(phone);
-        const merged = { ...base, ...(raw || {}) };
-        merged.phone = phone;
-        merged.memberId = merged.memberId || deriveId(phone);
-        merged.vipLevel = Number(merged.vipLevel) || 1;
-        merged.suspended = Boolean(merged.suspended);
-        merged.totalBalanceBaht = Number(merged.totalBalanceBaht) || 0;
-        merged.transactionBalanceBaht = Number(merged.transactionBalanceBaht) || 0;
-        merged.lockedLevels = Array.isArray(merged.lockedLevels) ? merged.lockedLevels : [];
-        merged.lockedItemIds = Array.isArray(merged.lockedItemIds) ? merged.lockedItemIds : [];
-        merged.txHistory = Array.isArray(merged.txHistory) ? merged.txHistory : [];
-        return merged;
-      }
-
-      function resetViewportScale() {
-        const vp = document.querySelector('meta[name="viewport"]');
-        if (vp) {
-          vp.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
-        }
-      }
-
-      let users = readLS(KEYS.USERS, null);
-      if (!users || !Array.isArray(users)) {
-        users = [{ phone: '0812345678', password: '123456', createdAt: new Date().toISOString() }];
-        writeLS(KEYS.USERS, users);
-      }
-      let workspaces = readLS(KEYS.WORKSPACES, null);
-      if (!workspaces || typeof workspaces !== 'object') {
-        workspaces = { '0812345678': newWorkspace('0812345678') };
-      }
-      Object.keys(workspaces).forEach((p) => {
-        workspaces[p] = normalizeWorkspace(p, workspaces[p]);
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const navTarget = btn.dataset.nav;
+        btn.classList.toggle('active', navTarget === viewName || (viewName === 'detail' && navTarget === 'artworks'));
       });
-      writeLS(KEYS.WORKSPACES, workspaces);
 
-      let auctions = readLS(KEYS.AUCTIONS, DEFAULT_AUCTIONS);
-      let alerts = readLS(KEYS.ALERTS, []);
-      let currentUser = readLS(KEYS.SESSION, null);
-      let isSavingCloud = false;
-
-      const firestoreDocRef = db ? db.collection('suvarn_state').doc('main') : null;
-
-      function applyCloudPayload(cloudData) {
-        if (!cloudData || typeof cloudData !== 'object') return;
-        if (Array.isArray(cloudData.users)) users = cloudData.users;
-        if (cloudData.workspaces && typeof cloudData.workspaces === 'object') {
-          const nextWs = {};
-          Object.keys(cloudData.workspaces).forEach((p) => {
-            nextWs[p] = normalizeWorkspace(p, cloudData.workspaces[p]);
-          });
-          workspaces = nextWs;
-        }
-        if (Array.isArray(cloudData.auctions) && cloudData.auctions.length > 0) auctions = cloudData.auctions;
-        if (Array.isArray(cloudData.alerts)) alerts = cloudData.alerts;
-
-        writeLS(KEYS.USERS, users);
-        writeLS(KEYS.WORKSPACES, workspaces);
-        writeLS(KEYS.AUCTIONS, auctions);
-        writeLS(KEYS.ALERTS, alerts);
-
-        if (currentUser) {
-          const matched = users.find((u) => u.phone === currentUser.phone);
-          if (matched) {
-            currentUser = matched;
-            writeLS(KEYS.SESSION, matched);
-          }
-          if (!workspaces[currentUser.phone]) {
-            workspaces[currentUser.phone] = newWorkspace(currentUser.phone);
-          }
-        }
-        if (!workspaces[adminSelectedPhone]) {
-          adminSelectedPhone = currentUser?.phone || Object.keys(workspaces)[0] || '';
-        }
-      }
-
-      async function saveCloudState() {
-        writeLS(KEYS.USERS, users);
-        writeLS(KEYS.WORKSPACES, workspaces);
-        writeLS(KEYS.AUCTIONS, auctions);
-        writeLS(KEYS.ALERTS, alerts);
-        if (!firestoreDocRef) return;
-        try {
-          isSavingCloud = true;
-          await firestoreDocRef.set({
-            users,
-            workspaces,
-            auctions,
-            alerts,
-            updatedAt: new Date().toISOString(),
-          });
-        } catch (err) {
-          console.error('Firestore save error:', err);
-        } finally {
-          setTimeout(() => { isSavingCloud = false; }, 300);
-        }
-      }
-
-      async function loadCloudState() {
-        if (!firestoreDocRef) return;
-        try {
-          const snap = await firestoreDocRef.get();
-          if (snap.exists) {
-            applyCloudPayload(snap.data());
-            if (auctionStep === 'levels' && accountPanel === 'none') render();
-          } else {
-            await saveCloudState();
-          }
-        } catch (err) {
-          console.error('Firestore load error:', err);
-        }
-      }
-
-      if (firestoreDocRef) {
-        firestoreDocRef.onSnapshot((snap) => {
-          if (isSavingCloud) return;
-          if (snap.exists) {
-            applyCloudPayload(snap.data());
-            if (auctionStep === 'levels' && accountPanel === 'none') render();
-          }
-        }, (err) => {
-          console.error('Firestore snapshot error:', err);
+      if (viewName === 'artworks' && restoreArtworkScroll) {
+        requestAnimationFrame(() => {
+          window.scrollTo({ top: artworkScrollY, behavior: 'instant' });
         });
+      } else if (viewName !== 'artworks') {
+        window.scrollTo({ top: 0, behavior: 'instant' });
       }
+    }
 
-      const VALID_VIEWS = ['home', 'auction', 'timer', 'account', 'auth', 'admin'];
-      const hasAdminParam = new URLSearchParams(location.search).get('admin') === '1';
-      const savedView = localStorage.getItem(KEYS.TAB_VIEW) || sessionStorage.getItem(KEYS.TAB_VIEW) || 'home';
-      let activeView = hasAdminParam
-        ? 'admin'
-        : (VALID_VIEWS.includes(savedView) && savedView !== 'admin' ? savedView : 'home');
-      let adminUnlocked = localStorage.getItem(KEYS.TAB_ADMIN) === '1' || sessionStorage.getItem(KEYS.TAB_ADMIN) === '1';
-      if (adminUnlocked) {
-        localStorage.setItem(KEYS.TAB_ADMIN, '1');
-      }
-      let accountPanel = 'none';
-      let selectedArt = ARTWORKS[0];
-      let filterOrigin = 'all';
-      let authMode = 'login';
-      let authPhoneVal = '';
-      let authPassVal = '';
-      let authConfirmVal = '';
-      let authErrorMsg = '';
-      let showAuthPass = false;
-      let showAuthConfirm = false;
+    function renderLevels() {
+      const container = document.getElementById('levelsListContainer');
+      container.innerHTML = '';
 
-      // สถานะหน้าจอคั่น / เลือกรูป / รายละเอียด / ยืนยันประมูล
-      let auctionStep = 'levels'; // 'levels' | 'art_value' | 'gallery' | 'detail'
-      let selectedLevelNum = null;
-      let selectedAuctionItemId = null;
-      let confirmBidItemId = null;
-      let galleryScrollY = 0;
-      let restoreGalleryScrollNext = false;
-      let likedIds = [];
+      LEVELS_DATA.forEach((lv) => {
+        const prices = lv.artworks.map((a) => a.price);
+        const minPrice = Math.min(...prices);
+        const maxPrice = Math.max(...prices);
+        const minComm = calcCommission(minPrice, lv.rate);
+        const maxComm = calcCommission(maxPrice, lv.rate);
 
-      let slideIdx = 0;
-      let adminSelectedPhone = currentUser?.phone || Object.keys(workspaces)[0] || '';
-      let adminSearchQuery = '';
-      let adminPriceLevelTab = 3;
-      let toast = null;
-      let sliderPaused = false;
+        const card = document.createElement('div');
+        card.className = 'level-card';
+        card.innerHTML = `
+          <div class="level-card-top">
+            <span class="level-badge">${lv.badge} · คอมฯ ${lv.rate}%</span>
+            <span class="level-pattern">${lv.pattern}</span>
+          </div>
+          <div class="level-name">${lv.name}</div>
+          <div class="level-meta-row">
+            <span class="level-price-range">ราคา: ${formatNum(minPrice)} – ${formatNum(maxPrice)} บาท</span>
+            <span class="level-comm-range">คอมฯ (${lv.rate}%): ${formatNum(minComm)} – ${formatNum(maxComm)} บาท</span>
+          </div>
+        `;
 
-      const setToast = (msg) => {
-        toast = msg;
-        render();
-        setTimeout(() => { toast = null; render(); }, 4000);
-      };
-
-      const setView = (v) => {
-        const nextView = VALID_VIEWS.includes(v) ? v : 'home';
-        activeView = nextView;
-        if (nextView === 'auction') {
-          auctionStep = 'levels';
-          selectedLevelNum = null;
-          selectedAuctionItemId = null;
-          confirmBidItemId = null;
-        }
-        if (nextView !== 'admin') {
-          localStorage.setItem(KEYS.TAB_VIEW, nextView);
-          sessionStorage.setItem(KEYS.TAB_VIEW, nextView);
-        }
-        if (document.activeElement && typeof document.activeElement.blur === 'function') {
-          document.activeElement.blur();
-        }
-        resetViewportScale();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        render();
-      };
-
-      const activePhone = () => currentUser?.phone || null;
-      const activeWs = () => (activePhone() && workspaces[activePhone()]) || {
-        phone: 'guest', memberId: 'ผู้เยี่ยมชม', vipLevel: 1, suspended: false,
-        totalBalanceBaht: 0, transactionBalanceBaht: 0, withdrawalPin: null, bankAccount: null,
-        lockedLevels: [], lockedItemIds: [], txHistory: [], activeBid: null, lastSettledItem: null
-      };
-
-      function getAuctionLockKey(item) {
-        return `lv${item.level}-slot${item.slotIndex}`;
-      }
-
-      function isAuctionItemLocked(ws, item) {
-        if (!ws || !item) return false;
-        const lvLocked = Array.isArray(ws.lockedLevels) && ws.lockedLevels.includes(item.level);
-        const slotKey = getAuctionLockKey(item);
-        const itemLocked = Array.isArray(ws.lockedItemIds) && (
-          ws.lockedItemIds.includes(slotKey) || ws.lockedItemIds.includes(item.id)
-        );
-        return lvLocked || itemLocked;
-      }
-
-      window.addEventListener('storage', () => {
-        users = readLS(KEYS.USERS, users);
-        workspaces = readLS(KEYS.WORKSPACES, workspaces);
-        alerts = readLS(KEYS.ALERTS, alerts);
-        currentUser = readLS(KEYS.SESSION, currentUser);
-        adminUnlocked = localStorage.getItem(KEYS.TAB_ADMIN) === '1';
-        const syncedView = localStorage.getItem(KEYS.TAB_VIEW);
-        if (syncedView && VALID_VIEWS.includes(syncedView) && syncedView !== 'admin' && activeView !== 'admin') {
-          activeView = syncedView;
-        }
-        if (auctionStep === 'levels' && accountPanel === 'none') render();
-      });
-
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && auctionStep === 'levels' && accountPanel === 'none') loadCloudState();
-      });
-
-      window.addEventListener('focus', () => {
-        if (auctionStep === 'levels' && accountPanel === 'none') loadCloudState();
-      });
-
-      setInterval(() => {
-        const now = Date.now();
-        let changed = false;
-        Object.keys(workspaces).forEach((p) => {
-          const ws = workspaces[p];
-          if (ws.activeBid && now >= ws.activeBid.endsAt) {
-            const item = ws.activeBid.item;
-            const ret = item.priceBaht + item.commissionBaht;
-            ws.transactionBalanceBaht = Math.max(0, ws.transactionBalanceBaht - item.priceBaht);
-            ws.totalBalanceBaht += ret;
-            ws.lastSettledItem = item;
-            ws.activeBid = null;
-            ws.txHistory.unshift({
-              id: 'tx-' + now,
-              type: 'commission_return',
-              title: 'คืนทุน + ค่าคอมมิชชั่น: ' + item.titleTh,
-              amountBaht: ret,
-              timestamp: new Date().toISOString(),
-              status: 'สำเร็จ',
-            });
-            changed = true;
-            if (p === activePhone()) {
-              setToast(`หมดเวลาประมูล "${item.titleTh}" แล้ว — รวมเงิน ${fmt(ret)} บาทเข้าบัญชีเรียบร้อย`);
-            }
-          }
+        card.addEventListener('click', () => {
+          currentLevelId = lv.id;
+          artworkScrollY = 0;
+          renderArtworks(lv.id);
+          showView('artworks', false);
         });
-        if (changed) saveCloudState();
-        if (activeView === 'timer' || (activeView === 'auction' && auctionStep === 'levels')) render();
-      }, 1000);
 
-      function render() {
-        if (activeView === 'auction' && auctionStep === 'gallery') {
-          galleryScrollY = window.scrollY || window.pageYOffset || 0;
-        }
-
-        const ws = activeWs();
-        const titleMap = { home: 'หน้าแรก', auction: 'ประมูล', timer: 'เวลา', account: 'บัญชี', admin: 'หลังบ้าน', auth: authMode === 'register' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ' };
-        const hasBid = ws.activeBid && ws.activeBid.endsAt > Date.now();
-        const remMs = hasBid ? Math.max(0, ws.activeBid.endsAt - Date.now()) : 0;
-        const mm = String(Math.floor(remMs / 60000)).padStart(2, '0');
-        const ss = String(Math.floor((remMs % 60000) / 1000)).padStart(2, '0');
-
-        let mainHtml = '';
-
-        if (activeView === 'home') {
-          const filtered = filterOrigin === 'all' ? ARTWORKS : ARTWORKS.filter((a) => a.origin === filterOrigin);
-          const sliderCards = [...ARTWORKS, ...ARTWORKS].map((a) => `
-            <div onclick="selectArt('${a.id}')" class="w-44 sm:w-52 shrink-0 bg-white border ${selectedArt.id === a.id ? 'border-[#C59B27] ring-1 ring-[#C59B27]' : 'border-[#C59B27]/40'} rounded-xl overflow-hidden shadow-sm cursor-pointer">
-              <div class="aspect-[4/3] bg-[#FAF8F5] overflow-hidden">
-                <img src="${a.imageUrl}" alt="${a.titleTh}" class="w-full h-full object-cover" />
-              </div>
-              <div class="p-2.5">
-                <span class="text-[10px] font-bold text-[#8C6A10]">${a.originLabel}</span>
-                <div class="font-editorial text-sm font-bold truncate">${a.titleTh}</div>
-                <div class="text-[11px] text-[#5C544B] truncate">${a.artistTh}</div>
-              </div>
-            </div>
-          `).join('');
-
-          mainHtml = `
-            <main class="flex-1 max-w-6xl mx-auto w-full px-3 sm:px-6 py-4 space-y-4">
-              <section class="bg-white border border-[#C59B27]/60 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-                <div>
-                  <p class="text-[11px] uppercase text-[#8C6A10] font-semibold">นิทรรศการภาพวาดไทยและต่างประเทศ</p>
-                  <h1 class="font-editorial text-xl sm:text-2xl font-bold mt-0.5">คลังศิลปะภาพวาดทรงคุณค่า แห่งสยามและนานาชาติ</h1>
-                  <p class="text-xs text-[#5C544B] mt-1">สไลด์หมุนเวียน 24 ชม. · กดค้างที่ภาพเพื่อหยุดพิจารณา</p>
-                </div>
-                <div class="flex items-center gap-4 shrink-0">
-                  <div><span class="block text-[11px] text-[#5C544B]">ผลงาน</span><b class="font-editorial text-lg">${ARTWORKS.length} ภาพ</b></div>
-                  <button onclick="setView('auction')" class="px-3.5 py-2 bg-[#C59B27] text-[#1E1B18] text-xs font-bold rounded-lg whitespace-nowrap">เข้าห้องประมูล 5 เลเวล</button>
-                </div>
-              </section>
-
-              <section class="overflow-hidden py-1" onmousedown="togglePause(true)" onmouseup="togglePause(false)" ontouchstart="togglePause(true)" ontouchend="togglePause(false)">
-                <div class="marquee-track gap-3 ${sliderPaused ? 'paused' : ''}">${sliderCards}</div>
-              </section>
-
-              <section class="bg-white border border-[#C59B27]/50 rounded-xl p-4 space-y-3 shadow-sm">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <h2 class="font-editorial text-lg font-bold">รายละเอียดผลงาน & ค่าคอมมิชชั่น</h2>
-                  <div class="flex gap-1.5 text-xs">
-                    <button onclick="setOriginFilter('all')" class="px-2.5 py-1 rounded ${filterOrigin === 'all' ? 'bg-[#C59B27] font-bold' : 'bg-[#FAF8F5] border border-[#C59B27]/40'}">ทั้งหมด</button>
-                    <button onclick="setOriginFilter('thai')" class="px-2.5 py-1 rounded ${filterOrigin === 'thai' ? 'bg-[#C59B27] font-bold' : 'bg-[#FAF8F5] border border-[#C59B27]/40'}">ศิลปะไทย</button>
-                    <button onclick="setOriginFilter('international')" class="px-2.5 py-1 rounded ${filterOrigin === 'international' ? 'bg-[#C59B27] font-bold' : 'bg-[#FAF8F5] border border-[#C59B27]/40'}">ต่างประเทศ</button>
-                  </div>
-                </div>
-                <div class="grid md:grid-cols-2 gap-4 bg-[#FAF8F5] p-3.5 rounded-xl border border-[#C59B27]/35">
-                  <img src="${selectedArt.imageUrl}" alt="${selectedArt.titleTh}" class="w-full max-h-72 object-cover rounded-lg border border-[#C59B27]/40" />
-                  <div class="space-y-2 text-xs">
-                    <div class="text-[#8C6A10] font-bold">${selectedArt.accessionNo} · ${selectedArt.originLabel}</div>
-                    <h3 class="font-editorial text-xl font-bold">${selectedArt.titleTh}</h3>
-                    <p class="text-[#5C544B]">${selectedArt.description}</p>
-                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[#C59B27]/30">
-                      <div><span class="text-[#5C544B] block">ศิลปิน</span><b>${selectedArt.artistTh}</b></div>
-                      <div><span class="text-[#5C544B] block">ผู้ครอบครอง</span><b>${selectedArt.owner}</b></div>
-                      <div><span class="text-[#5C544B] block">มูลค่าประเมิน</span><b>${fmt(selectedArt.estimatedValueBaht)} บาท</b></div>
-                      <div><span class="text-[#5C544B] block">ค่าคอมมิชชั่น</span><b class="text-[#8C6A10]">${fmt(selectedArt.commissionBaht)} บาท</b></div>
-                    </div>
-                  </div>
-                </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
-                  ${filtered.map((a) => `
-                    <button onclick="selectArt('${a.id}')" class="text-left p-2 rounded-lg border ${selectedArt.id === a.id ? 'border-[#C59B27] bg-[#FAF8F5]' : 'border-[#C59B27]/30 bg-white'}">
-                      <img src="${a.imageUrl}" alt="${a.titleTh}" class="w-full h-24 object-cover rounded mb-1.5" />
-                      <div class="text-xs font-bold truncate">${a.titleTh}</div>
-                      <div class="text-[11px] text-[#8C6A10]">คอมฯ ${fmt(a.commissionBaht)} ฿</div>
-                    </button>
-                  `).join('')}
-                </div>
-              </section>
-            </main>`;
-        } else if (activeView === 'auction') {
-          if (auctionStep === 'art_value' && selectedLevelNum !== null) {
-            const lvInfo = LEVELS.find((x) => x.level === selectedLevelNum) || LEVELS[0];
-            mainHtml = `
-              <main class="flex-1 w-full bg-[#FAF8F5] flex flex-col justify-between min-h-[calc(100vh-7.5rem)]">
-                <div class="max-w-3xl mx-auto w-full px-3 sm:px-6 pt-3 pb-6 space-y-4">
-                  <div class="flex items-center justify-between bg-white border border-[#C59B27]/50 rounded-xl px-3 py-2.5 shadow-2xs">
-                    <button type="button" onclick="backToLevels()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF8F5] hover:bg-[#F4EEE1] border border-[#C59B27]/60 text-xs font-bold text-[#1E1B18]">
-                      ${ICONS.arrowLeft}
-                      <span>ย้อนกลับ</span>
-                    </button>
-                    <span class="font-editorial text-sm sm:text-base font-bold text-[#8C6A10]">${lvInfo.name}</span>
-                    <span class="w-16"></span>
-                  </div>
-
-                  <section class="bg-white border-2 border-[#C59B27]/75 rounded-2xl overflow-hidden shadow-sm">
-                    <div class="relative w-full bg-[#1E1B18]">
-                      <img
-                        src="${MUSEUM_VALUE_IMG}"
-                        onerror="this.onerror=null;this.src='${ARTWORKS[0].imageUrl}';"
-                        alt="หอพิพิธภัณฑ์และหอศิลป์สุวรรณวิจิตร"
-                        class="w-full h-56 sm:h-72 object-cover"
-                      />
-                      <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-3.5 text-white">
-                        <div class="text-[11px] tracking-wider uppercase text-[#E8C55B] font-semibold">Suvarn Fine Art Gallery · Museum Collection</div>
-                        <div class="font-editorial text-base sm:text-lg font-bold">นิทรรศการหอพิพิธภัณฑ์และแกลเลอรีศิลปะชั้นสูง</div>
-                      </div>
-                    </div>
-
-                    <div class="p-4 sm:p-6 space-y-3.5 bg-gradient-to-b from-[#FFFDF9] to-[#FAF5E8]">
-                      <div class="text-center border-b border-[#C59B27]/30 pb-3">
-                        <span class="inline-block text-[11px] font-bold px-3 py-0.5 rounded-full bg-[#C59B27]/20 text-[#8C6A10] mb-1">สุนทรียะแห่งศิลปะ</span>
-                        <h1 class="font-editorial text-xl sm:text-2xl font-bold text-[#1E1B18]">${ART_VALUE_COPY.heading}</h1>
-                      </div>
-
-                      <div class="space-y-3 text-xs sm:text-sm leading-relaxed text-[#3B342C]">
-                        ${ART_VALUE_COPY.paragraphs.map((p) => `<p>${p}</p>`).join('')}
-                      </div>
-
-                      <div class="pt-4 flex justify-center">
-                        <button
-                          type="button"
-                          onclick="goToLevelGallery(${selectedLevelNum})"
-                          class="btn-gold-cta w-full max-w-xs py-3.5 px-8 rounded-xl font-bold text-base tracking-wide text-center cursor-pointer"
-                        >
-                          ถัดไป
-                        </button>
-                      </div>
-                    </div>
-                  </section>
-                </div>
-              </main>`;
-          } else if (auctionStep === 'gallery' && selectedLevelNum !== null) {
-            const lvInfo = LEVELS.find((x) => x.level === selectedLevelNum) || LEVELS[0];
-            const items = auctions
-              .filter((i) => i.level === selectedLevelNum)
-              .sort((a, b) => (Number(a.slotIndex) || 0) - (Number(b.slotIndex) || 0) || (Number(a.priceBaht) || 0) - (Number(b.priceBaht) || 0));
-
-            const verticalCards = items.map((it, idx) => {
-              const itemLk = isAuctionItemLocked(ws, it);
-              return `
-                <div
-                  onclick="openAuctionDetail('${it.id}')"
-                  class="bg-white border ${itemLk ? 'border-red-300/80 opacity-90' : 'border-[#C59B27]/60 hover:border-[#C59B27]'} rounded-2xl p-3.5 space-y-2.5 shadow-sm cursor-pointer transition"
-                >
-                  <div class="flex justify-between items-center text-xs">
-                    <span class="font-bold text-[#8C6A10]">ภาพที่ ${idx + 1}/${items.length} · ${lvInfo.motif}</span>
-                    <span class="px-2.5 py-0.5 rounded-full bg-[#FAF8F5] border border-[#C59B27]/50 font-bold text-[#1E1B18]">ราคา ${fmt(it.priceBaht)} บาท</span>
-                  </div>
-                  <div class="relative overflow-hidden rounded-xl border border-[#C59B27]/40 bg-[#FAF8F5]">
-                    <img src="${it.imageUrl}" alt="${it.titleTh}" class="w-full h-48 sm:h-56 object-cover" />
-                    ${itemLk ? `<span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-red-600/90 text-white text-[11px] font-bold">ถูกล็อกโดยหลังบ้าน</span>` : ''}
-                  </div>
-                  <div class="flex items-end justify-between gap-2 pt-0.5">
-                    <div class="min-w-0">
-                      <div class="font-editorial text-base sm:text-lg font-bold text-[#1E1B18] truncate">${it.titleTh}</div>
-                      <div class="text-xs text-[#5C544B] truncate">ศิลปิน: ${it.artistTh} · ค่าคอมมิชชั่น +${fmt(it.commissionBaht)} บาท</div>
-                    </div>
-                    <span class="shrink-0 text-[11px] font-bold text-[#8C6A10] bg-[#FAF8F5] border border-[#C59B27]/40 px-2.5 py-1 rounded-lg">แตะเพื่อดูรายละเอียด</span>
-                  </div>
-                </div>`;
-            }).join('');
-
-            mainHtml = `
-              <main class="flex-1 w-full bg-[#FAF8F5] min-h-[calc(100vh-7.5rem)]">
-                <div class="max-w-3xl mx-auto w-full px-3 sm:px-6 pt-3 pb-6 space-y-3.5">
-                  <div class="flex items-center justify-between bg-white border border-[#C59B27]/60 rounded-xl px-3 py-2.5 shadow-2xs sticky top-12 z-20">
-                    <button type="button" onclick="backToArtValue()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF8F5] hover:bg-[#F4EEE1] border border-[#C59B27]/60 text-xs font-bold text-[#1E1B18]">
-                      ${ICONS.arrowLeft}
-                      <span>ย้อนกลับ</span>
-                    </button>
-                    <div class="text-center">
-                      <div class="font-editorial text-sm sm:text-base font-bold text-[#1E1B18]">${lvInfo.name}</div>
-                      <div class="text-[10px] text-[#5C544B]">เลื่อนขึ้น-ลงเพื่อเลือกรูปภาพและราคา · กดที่รูปเพื่อเข้าสู่รายละเอียด</div>
-                    </div>
-                    <span class="text-xs font-bold text-[#8C6A10]">${items.length} ภาพ</span>
-                  </div>
-
-                  <div class="space-y-3.5">
-                    ${verticalCards}
-                  </div>
-                </div>
-              </main>`;
-          } else if (auctionStep === 'detail' && selectedAuctionItemId) {
-            const item = auctions.find((i) => i.id === selectedAuctionItemId) || auctions[0];
-            const itemLk = isAuctionItemLocked(ws, item);
-            const isLiked = likedIds.includes(item.id);
-            const displayLikes = (Number(item.likes) || 0) + (isLiked ? 1 : 0);
-            const meaningText = getArtworkMeaning(item);
-
-            mainHtml = `
-              <main class="flex-1 w-full bg-[#FAF8F5] min-h-[calc(100vh-7.5rem)]">
-                <div class="max-w-2xl mx-auto w-full px-3 sm:px-6 pt-3 pb-8 space-y-4">
-                  <div class="flex items-center justify-between bg-white border border-[#C59B27]/60 rounded-xl px-3 py-2.5 shadow-2xs sticky top-12 z-20">
-                    <button type="button" onclick="backToGallery()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF8F5] hover:bg-[#F4EEE1] border border-[#C59B27]/60 text-xs font-bold text-[#1E1B18]">
-                      ${ICONS.arrowLeft}
-                      <span>ย้อนกลับ</span>
-                    </button>
-                    <span class="font-editorial text-sm sm:text-base font-bold text-[#8C6A10]">รายละเอียดผลงานศิลปะ</span>
-                    <span class="text-[11px] font-semibold text-[#5C544B]">เลเวล ${item.level}</span>
-                  </div>
-
-                  <section class="bg-white border-2 border-[#C59B27]/75 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
-                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                      <span class="px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-[#C59B27]/50 font-bold text-[#8C6A10]">ผ่านการคัดสรรโดยหอศิลป์สุวรรณวิจิตร</span>
-                      <span class="text-[#5C544B] font-semibold">รหัสผลงาน #${escHtml(item.id.toUpperCase())}</span>
-                    </div>
-
-                    <div class="rounded-2xl overflow-hidden border-2 border-[#C59B27]/50 bg-[#FAF8F5]">
-                      <img src="${item.imageUrl}" alt="${item.titleTh}" class="w-full max-h-80 object-cover" />
-                    </div>
-
-                    <!-- รายละเอียดรูปภาพ: ชื่อรูปภาพ / ชื่อศิลปิน / ความหมายรูปภาพ -->
-                    <div class="bg-[#FAF8F5] border border-[#C59B27]/35 rounded-xl p-4 space-y-3">
-                      <div>
-                        <div class="text-[11px] font-semibold text-[#8C6A10]">ชื่อรูปภาพ</div>
-                        <h1 class="font-editorial text-xl sm:text-2xl font-bold text-[#1E1B18] mt-0.5">${item.titleTh}</h1>
-                      </div>
-
-                      <div class="border-t border-[#C59B27]/25 pt-2.5">
-                        <div class="text-[11px] font-semibold text-[#8C6A10]">ชื่อศิลปิน</div>
-                        <div class="text-sm font-bold text-[#1E1B18] mt-0.5">${item.artistTh}</div>
-                      </div>
-
-                      <div class="border-t border-[#C59B27]/25 pt-2.5">
-                        <div class="text-[11px] font-semibold text-[#8C6A10]">ความหมายของรูปภาพ</div>
-                        <p class="text-xs sm:text-sm leading-relaxed text-[#3B342C] mt-1">${meaningText}</p>
-                      </div>
-                    </div>
-
-                    <!-- ข้อมูลเรียงแบบ บนล่าง (ไม่แบ่งซ้ายขวา): ราคา / ค่าคอมมิชชั่น / คนเข้าร่วม / กดไลฟ์ใจ -->
-                    <div class="space-y-2.5">
-                      <div class="bg-white border border-[#C59B27]/45 rounded-xl p-3.5">
-                        <div class="text-xs text-[#5C544B]">ราคาเข้าร่วมประมูล</div>
-                        <div class="text-lg font-bold text-[#1E1B18] mt-0.5">${fmt(item.priceBaht)} บาท</div>
-                      </div>
-
-                      <div class="bg-white border border-[#C59B27]/45 rounded-xl p-3.5">
-                        <div class="text-xs text-[#5C544B]">ค่าคอมมิชชั่น</div>
-                        <div class="text-lg font-bold text-[#8C6A10] mt-0.5">+${fmt(item.commissionBaht)} บาท</div>
-                      </div>
-
-                      <div class="bg-white border border-[#C59B27]/45 rounded-xl p-3.5">
-                        <div class="text-xs text-[#5C544B]">คนเข้าร่วม</div>
-                        <div class="text-base font-bold text-[#1E1B18] mt-0.5">${fmt(item.participants)} ท่าน</div>
-                      </div>
-
-                      <div class="bg-[#FAF8F5] border border-[#C59B27]/50 rounded-xl p-3.5">
-                        <div class="text-xs text-[#5C544B] mb-1.5">กดไลฟ์ใจ</div>
-                        <button
-                          type="button"
-                          onclick="toggleDetailLike('${item.id}')"
-                          class="w-full py-2.5 px-4 rounded-xl border ${isLiked ? 'bg-rose-50 border-rose-400 text-rose-700' : 'bg-white border-[#C59B27]/60 text-[#1E1B18]'} font-bold text-sm inline-flex items-center justify-center gap-2 transition"
-                        >
-                          <span class="${isLiked ? 'text-rose-600' : 'text-[#8C6A10]'}">${isLiked ? ICONS.heartFilled : ICONS.heart}</span>
-                          <span>${isLiked ? 'ถูกใจผลงานแล้ว' : 'กดถูกใจผลงาน'} · ${fmt(displayLikes)}</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    <!-- ปุ่มเข้าร่วมประมูลทันที เด่นตรงกลางด้านล่างเหมือนปุ่มถัดไป -->
-                    <div class="pt-3 flex justify-center">
-                      <button
-                        type="button"
-                        onclick="askConfirmBid('${item.id}')"
-                        ${itemLk || hasBid ? 'disabled' : ''}
-                        class="btn-gold-cta disabled:bg-[#EBE6DF] disabled:border-[#D4CEC3] disabled:text-[#7A7267] disabled:shadow-none w-full max-w-xs py-3.5 px-6 rounded-xl font-bold text-base tracking-wide text-center cursor-pointer"
-                      >
-                        ${itemLk ? 'รายการนี้ถูกล็อกโดยหลังบ้าน' : hasBid ? 'มีรายการกำลังนับถอยหลังอยู่' : 'เข้าร่วมประมูลทันที'}
-                      </button>
-                    </div>
-                  </section>
-                </div>
-              </main>`;
-          } else {
-            const levelCards = LEVELS.map((l) => {
-              const locked = ws.lockedLevels.includes(l.level);
-              return `
-                <button onclick="openLvlModal(${l.level})" class="text-left p-3.5 rounded-xl border border-[#C59B27]/60 bg-white hover:border-[#C59B27] shadow-sm space-y-2">
-                  <div class="flex justify-between items-center">
-                    <span class="text-xs font-bold px-2 py-0.5 rounded ${locked ? 'bg-[#EBE6DF]' : 'bg-[#C59B27]'}">เลเวล ${l.level}</span>
-                    <span class="text-[11px] text-[#8C6A10]">${l.motif}</span>
-                  </div>
-                  <div class="font-editorial text-base font-bold">${l.name}</div>
-                  <div class="text-[11px] text-[#5C544B]">ราคา: ${l.priceRange}</div>
-                  <div class="text-[11px] text-[#8C6A10] font-semibold">คอมฯ: ${l.commRange}</div>
-                </button>`;
-            }).join('');
-
-            mainHtml = `
-              <main class="flex-1 max-w-6xl mx-auto w-full px-3 sm:px-6 py-4 space-y-4">
-                <section class="bg-white border border-[#C59B27] rounded-xl p-4 flex flex-wrap justify-between items-center gap-3">
-                  <h1 class="font-editorial text-xl font-bold">ห้องประมูลภาพวาดศิลปะ 5 เลเวล</h1>
-                  <div class="flex gap-3 text-xs">
-                    <div class="bg-[#FAF8F5] border border-[#C59B27]/40 px-3 py-2 rounded-lg"><span class="block text-[#5C544B]">เงินทั้งหมด</span><b class="text-base">${fmt(ws.totalBalanceBaht)} ฿</b></div>
-                    <div class="bg-[#FAF8F5] border border-[#C59B27]/40 px-3 py-2 rounded-lg"><span class="block text-[#5C544B]">ธุรกรรม</span><b class="text-base text-[#8C6A10]">${fmt(ws.transactionBalanceBaht)} ฿</b></div>
-                  </div>
-                </section>
-                <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">${levelCards}</section>
-              </main>`;
-          }
-        } else if (activeView === 'timer') {
-          mainHtml = `
-            <main class="flex-1 max-w-2xl mx-auto w-full px-4 py-6">
-              <div class="bg-white border-2 border-[#C59B27] rounded-2xl p-2 shadow-md">
-                <div class="gallery-frame-ornament border border-[#C59B27]/65 rounded-xl p-5 sm:p-6 text-center space-y-4 bg-gradient-to-b from-[#FFFDF9] to-[#FAF5E8]">
-                  <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#C59B27]/15 border border-[#C59B27]/50 text-[11px] font-bold text-[#8C6A10]">
-                    ${ICONS.shieldCheck}
-                    <span>หอศิลป์สุวรรณวิจิตร · บันทึกรอบประมูล</span>
-                  </div>
-                  <h1 class="font-editorial text-xl sm:text-2xl font-bold text-[#1E1B18]">เวลานับถอยหลังการประมูล</h1>
-                  ${hasBid ? `
-                    <div class="p-1.5 rounded-2xl border-2 border-[#C59B27]/60 bg-white shadow-xs">
-                      <img src="${ws.activeBid.item.imageUrl}" class="w-full h-56 object-cover rounded-xl" />
-                    </div>
-                    <div class="font-editorial text-lg sm:text-xl font-bold text-[#1E1B18]">${ws.activeBid.item.titleTh}</div>
-                    <div class="py-2 px-4 rounded-xl bg-white/90 border border-[#C59B27]/45 inline-block">
-                      <div class="text-4xl font-bold text-[#8C6A10] tabular-nums tracking-wider">${mm}:${ss}</div>
-                    </div>
-                    <div class="text-xs sm:text-sm text-[#5C544B] bg-white/80 border border-[#C59B27]/30 rounded-xl p-3">
-                      ทุน <b class="text-[#1E1B18]">${fmt(ws.activeBid.item.priceBaht)} ฿</b> + ค่าคอมฯ <b class="text-[#8C6A10]">${fmt(ws.activeBid.item.commissionBaht)} ฿</b> จะคืนเข้าเงินทั้งหมดเมื่อครบเวลา
-                    </div>
-                  ` : `
-                    <p class="text-sm text-[#5C544B]">ยังไม่มีรายการที่กำลังนับถอยหลัง</p>
-                    ${ws.lastSettledItem ? `<div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-900">รายการล่าสุดเสร็จสิ้นแล้ว: ${ws.lastSettledItem.titleTh}</div>` : ''}
-                    <button onclick="setView('auction')" class="btn-gold-cta px-6 py-2.5 font-bold text-sm rounded-xl">ไปหน้าประมูล</button>
-                  `}
-                </div>
-              </div>
-            </main>`;
-        } else if (activeView === 'account') {
-          mainHtml = `
-            <main class="flex-1 max-w-2xl mx-auto w-full px-3 sm:px-6 py-4 space-y-4">
-              <section class="bg-gradient-to-br from-white via-[#FFFDF9] to-[#F7F1E3] border-2 border-[#C59B27] rounded-2xl p-4 space-y-3.5 shadow-sm">
-                <div class="flex flex-wrap justify-between items-start gap-2">
-                  <div>
-                    <div class="flex items-center gap-2">
-                      <span class="w-8 h-8 rounded-full bg-[#C59B27]/20 border border-[#C59B27] flex items-center justify-center text-[#8C6A10]">
-                        ${ICONS.crown}
-                      </span>
-                      <div>
-                        <div class="font-editorial text-lg font-bold leading-tight">รหัสสมาชิก ID: ${ws.memberId}</div>
-                        <div class="text-[11px] text-[#5C544B]">${currentUser ? `เบอร์โทร: ${ws.phone}` : 'บัญชีผู้เยี่ยมชม'}</div>
-                      </div>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-1.5 mt-2.5">
-                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#C59B27] text-xs font-bold rounded-full text-[#1E1B18] shadow-xs">
-                        ${ICONS.crown} VIP ${ws.vipLevel}
-                      </span>
-                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FAF8F5] border border-[#C59B27]/40 text-xs font-semibold text-[#5C544B]">
-                        ${currentUser ? 'ยืนยันตัวตนแล้ว' : 'โหมดผู้เยี่ยมชม'}
-                      </span>
-                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-500 text-xs font-bold text-emerald-700">
-                        ${ICONS.shieldCheck} คลังศิลปะรับรอง
-                      </span>
-                    </div>
-                  </div>
-                  ${!currentUser ? `<button onclick="openAuth('login')" class="px-3 py-1.5 bg-[#C59B27] text-xs font-bold rounded-lg shadow-xs">เข้าสู่ระบบ / สมัครสมาชิก</button>` : ''}
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                  <div class="bg-white/90 border border-[#C59B27]/50 p-3 rounded-xl shadow-2xs">
-                    <div class="flex items-center gap-1.5 text-xs text-[#5C544B]">
-                      ${ICONS.wallet}
-                      <span>เงินทั้งหมด (Total Balance)</span>
-                    </div>
-                    <b class="block text-xl font-bold mt-1 text-[#1E1B18]">${fmt(ws.totalBalanceBaht)} ฿</b>
-                  </div>
-                  <div class="bg-white/90 border border-[#C59B27]/50 p-3 rounded-xl shadow-2xs">
-                    <div class="flex items-center gap-1.5 text-xs text-[#5C544B]">
-                      ${ICONS.transit}
-                      <span>ธุรกรรม (Transit)</span>
-                    </div>
-                    <b class="block text-xl font-bold text-[#8C6A10] mt-1">${fmt(ws.transactionBalanceBaht)} ฿</b>
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2.5 pt-0.5">
-                  <button onclick="setAccPanel('topup')" class="w-full py-2.5 bg-[#C59B27] hover:bg-[#b88f21] font-bold text-sm rounded-xl text-[#1E1B18] inline-flex items-center justify-center gap-1.5 shadow-2xs">
-                    ${ICONS.plusCircle}
-                    <span>เติมเงิน</span>
-                  </button>
-                  <button onclick="setAccPanel('withdraw')" class="w-full py-2.5 bg-white hover:bg-[#FAF8F5] border border-[#C59B27] font-bold text-sm rounded-xl text-[#1E1B18] inline-flex items-center justify-center gap-1.5 shadow-2xs">
-                    ${ICONS.arrowUpCircle}
-                    <span>ถอนเงิน</span>
-                  </button>
-                </div>
-              </section>
-
-              <section class="bg-white border border-[#C59B27]/50 rounded-xl p-4 space-y-2.5 shadow-2xs">
-                <div class="flex items-center justify-between text-xs pb-1 border-b border-[#C59B27]/20">
-                  <span class="font-bold text-sm font-editorial inline-flex items-center gap-1.5">
-                    ${ICONS.barChart}
-                    <span>สถิติการใช้งาน / ข้อมูลส่วนตัว</span>
-                  </span>
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold">
-                    ${ICONS.lock} ความปลอดภัย: สูง
-                  </span>
-                </div>
-                <div class="grid grid-cols-2 gap-2 text-xs text-[#5C544B]">
-                  <div class="bg-[#FAF8F5] px-3 py-2 rounded-lg border border-[#C59B27]/25">
-                    <span class="block text-[11px]">สถานะบัญชี</span>
-                    ${ws.suspended ? '<b class="text-red-700">● ถูกระงับชั่วคราว</b>' : '<b class="text-emerald-700">● พร้อมใช้งานปกติ</b>'}
-                  </div>
-                  <div class="bg-[#FAF8F5] px-3 py-2 rounded-lg border border-[#C59B27]/25">
-                    <span class="block text-[11px]">เลเวลการประมูลปัจจุบัน</span>
-                    <b class="text-[#1E1B18]">เลเวล ${ws.vipLevel} (VIP ${ws.vipLevel})</b>
-                  </div>
-                </div>
-              </section>
-
-              <section class="bg-white border border-[#C59B27]/50 rounded-xl p-4 space-y-2 text-sm shadow-2xs">
-                <a href="${LINE_URL}" target="_blank" rel="noopener noreferrer" class="flex justify-between items-center p-2.5 bg-[#FAF8F5] hover:bg-[#F5EFE4] rounded-lg border border-[#C59B27]/30">
-                  <span class="font-semibold inline-flex items-center gap-2">
-                    <span class="w-7 h-7 rounded-lg bg-[#C59B27]/15 flex items-center justify-center">${ICONS.headset}</span>
-                    <span>ศูนย์ช่วยเหลือ (LINE ฝ่ายบริการ)</span>
-                  </span>
-                  <span class="text-xs font-semibold text-[#8C6A10] inline-flex items-center gap-1">เปิด LINE ${ICONS.chevronRight}</span>
-                </a>
-                <button onclick="setAccPanel('pin')" class="w-full flex justify-between items-center p-2.5 bg-[#FAF8F5] hover:bg-[#F5EFE4] rounded-lg border border-[#C59B27]/30 text-left">
-                  <span class="font-semibold inline-flex items-center gap-2">
-                    <span class="w-7 h-7 rounded-lg bg-[#C59B27]/15 flex items-center justify-center">${ICONS.key}</span>
-                    <span>รหัสถอน (6 ตัวเลข)</span>
-                  </span>
-                  <span class="text-xs text-[#5C544B] inline-flex items-center gap-1">${ws.withdrawalPin ? 'ตั้งค่าแล้ว (เปลี่ยนเองไม่ได้)' : 'กดเพื่อตั้งค่า'} ${ICONS.chevronRight}</span>
-                </button>
-                <button onclick="setAccPanel('bank')" class="w-full flex justify-between items-center p-2.5 bg-[#FAF8F5] hover:bg-[#F5EFE4] rounded-lg border border-[#C59B27]/30 text-left">
-                  <span class="font-semibold inline-flex items-center gap-2">
-                    <span class="w-7 h-7 rounded-lg bg-[#C59B27]/15 flex items-center justify-center">${ICONS.bank}</span>
-                    <span>บัญชีธนาคารรับเงิน</span>
-                  </span>
-                  <span class="text-xs text-[#5C544B] inline-flex items-center gap-1">${ws.bankAccount ? ws.bankAccount.bankName + ' · ' + maskBank(ws.bankAccount.accountNumber) : 'กดเพื่อผูกบัญชี'} ${ICONS.chevronRight}</span>
-                </button>
-                <button onclick="setAccPanel('history')" class="w-full flex justify-between items-center p-2.5 bg-[#FAF8F5] hover:bg-[#F5EFE4] rounded-lg border border-[#C59B27]/30 text-left">
-                  <span class="font-semibold inline-flex items-center gap-2">
-                    <span class="w-7 h-7 rounded-lg bg-[#C59B27]/15 flex items-center justify-center">${ICONS.receipt}</span>
-                    <span>ประวัติธุรกรรม</span>
-                  </span>
-                  <span class="text-xs font-semibold text-[#8C6A10] inline-flex items-center gap-1">${ws.txHistory.length} รายการ ${ICONS.chevronRight}</span>
-                </button>
-              </section>
-
-              ${currentUser ? `
-                <div class="pt-1 flex justify-center">
-                  <button type="button" onclick="logout()" class="w-full max-w-xs py-3 px-5 bg-gradient-to-r from-[#C59B27] to-[#D8B03C] hover:from-[#b58c1f] hover:to-[#c59b27] text-[#1E1B18] font-bold text-sm rounded-xl border-2 border-[#8C6A10] shadow-md inline-flex items-center justify-center gap-2">
-                    ${ICONS.logout}
-                    <span>ออกจากระบบ</span>
-                  </button>
-                </div>
-              ` : ''}
-
-              ${renderAccountModal(ws)}
-            </main>`;
-        } else if (activeView === 'auth') {
-          const errBorder = authErrorMsg ? 'border-red-500 ring-1 ring-red-500 bg-red-50/40' : 'border-[#C59B27]/60 bg-[#FAF8F5]';
-          mainHtml = `
-            <main class="flex-1 max-w-md mx-auto w-full px-4 py-8">
-              <div class="bg-white border-2 border-[#C59B27] rounded-2xl p-6 space-y-4 shadow-sm">
-                <div class="flex gap-2">
-                  <button type="button" onclick="openAuth('login')" class="flex-1 py-2.5 rounded-lg text-sm font-bold ${authMode === 'login' ? 'bg-[#C59B27] text-[#1E1B18]' : 'bg-[#FAF8F5] border border-[#C59B27]/40 text-[#5C544B]'}">เข้าสู่ระบบ</button>
-                  <button type="button" onclick="openAuth('register')" class="flex-1 py-2.5 rounded-lg text-sm font-bold ${authMode === 'register' ? 'bg-[#C59B27] text-[#1E1B18]' : 'bg-[#FAF8F5] border border-[#C59B27]/40 text-[#5C544B]'}">สมัครสมาชิก</button>
-                </div>
-
-                ${authErrorMsg ? `
-                  <div class="p-3 rounded-xl bg-red-50 border-2 border-red-500 text-red-700 text-xs font-bold flex items-center gap-2">
-                    ${ICONS.alertCircle}
-                    <span>${escHtml(authErrorMsg)}</span>
-                  </div>
-                ` : ''}
-
-                <form onsubmit="submitAuth(event)" novalidate class="space-y-3.5 text-xs">
-                  <div>
-                    <label class="block font-semibold mb-1 text-sm">เบอร์โทรศัพท์</label>
-                    <input
-                      id="auth-phone"
-                      type="tel"
-                      inputmode="numeric"
-                      value="${escHtml(authPhoneVal)}"
-                      oninput="onAuthInput('phone', this.value)"
-                      placeholder="08XXXXXXXX"
-                      class="w-full p-2.5 border ${errBorder} rounded-lg outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label class="block font-semibold mb-1 text-sm">รหัสผ่าน (ตัวเลข 6-8 หลัก)</label>
-                    <div class="relative">
-                      <input
-                        id="auth-pass"
-                        type="${showAuthPass ? 'text' : 'password'}"
-                        inputmode="numeric"
-                        maxlength="8"
-                        value="${escHtml(authPassVal)}"
-                        oninput="onAuthInput('pass', this.value)"
-                        placeholder="กรอกรหัสผ่าน 6-8 หลัก"
-                        class="w-full p-2.5 pr-11 border ${errBorder} rounded-lg outline-none"
-                      />
-                      <button
-                        type="button"
-                        onclick="toggleAuthEye('pass')"
-                        aria-label="แสดงหรือซ่อนรหัสผ่าน"
-                        class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#8C6A10] hover:text-[#1E1B18]"
-                      >
-                        ${showAuthPass ? ICONS.eyeOpen : ICONS.eyeClosed}
-                      </button>
-                    </div>
-                  </div>
-                  ${authMode === 'register' ? `
-                    <div>
-                      <label class="block font-semibold mb-1 text-sm">ยืนยันรหัสผ่าน</label>
-                      <div class="relative">
-                        <input
-                          id="auth-confirm"
-                          type="${showAuthConfirm ? 'text' : 'password'}"
-                          inputmode="numeric"
-                          maxlength="8"
-                          value="${escHtml(authConfirmVal)}"
-                          oninput="onAuthInput('confirm', this.value)"
-                          placeholder="กรอกรหัสผ่านอีกครั้ง"
-                          class="w-full p-2.5 pr-11 border ${errBorder} rounded-lg outline-none"
-                        />
-                        <button
-                          type="button"
-                          onclick="toggleAuthEye('confirm')"
-                          aria-label="แสดงหรือซ่อนยืนยันรหัสผ่าน"
-                          class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#8C6A10] hover:text-[#1E1B18]"
-                        >
-                          ${showAuthConfirm ? ICONS.eyeOpen : ICONS.eyeClosed}
-                        </button>
-                      </div>
-                    </div>
-                  ` : ''}
-                  <button type="submit" class="w-full py-3 bg-[#C59B27] font-bold text-sm rounded-lg text-[#1E1B18] shadow-xs">
-                    ${authMode === 'register' ? 'ยืนยันสมัครสมาชิก' : 'เข้าสู่ระบบ'}
-                  </button>
-                </form>
-              </div>
-            </main>`;
-        } else if (activeView === 'admin') {
-          if (!adminUnlocked) {
-            mainHtml = `
-              <main class="flex-1 flex items-center justify-center p-4">
-                <div class="w-full max-w-sm bg-white border-2 border-[#C59B27] rounded-2xl p-6 space-y-4 text-center">
-                  <h1 class="font-editorial text-xl font-bold">เข้าสู่ระบบหลังบ้าน</h1>
-                  <input id="admin-pin" type="password" inputmode="numeric" maxlength="6" onkeydown="if(event.key==='Enter'){event.preventDefault();unlockAdmin(event);}" placeholder="••••••" class="w-full p-2.5 text-center font-bold tracking-widest bg-[#FAF8F5] border border-[#C59B27] rounded-lg" />
-                  <button type="button" onclick="unlockAdmin(event)" class="w-full py-2.5 bg-[#C59B27] font-bold text-sm rounded-lg">ยืนยันรหัสผ่านหลังบ้าน</button>
-                </div>
-              </main>`;
-          } else {
-            const memberList = Object.values(workspaces);
-            const q = String(adminSearchQuery || '').trim().toLowerCase();
-            const filteredMembers = q
-              ? memberList.filter((m) =>
-                  String(m.phone || '').toLowerCase().includes(q) ||
-                  String(m.memberId || '').toLowerCase().includes(q)
-                )
-              : memberList;
-            const selRaw = workspaces[adminSelectedPhone] || filteredMembers[0] || memberList[0];
-            const sel = selRaw ? normalizeWorkspace(selRaw.phone, selRaw) : null;
-            const unread = alerts.filter((a) => !a.readByAdmin).length;
-
-            const pendingTxs = sel ? sel.txHistory.filter((t) => t.status === 'รออนุมัติ') : [];
-            const priceLevelItems = sel ? auctions.filter((it) => it.level === adminPriceLevelTab) : [];
-            const curBank = sel?.bankAccount || { bankName: BANK_LIST[0], accountHolder: '', accountNumber: '' };
-
-            mainHtml = `
-              <main class="flex-1 max-w-5xl mx-auto w-full px-3 sm:px-6 py-4 space-y-4 text-xs">
-                <div class="bg-white border border-[#C59B27] rounded-xl p-4 flex justify-between items-center">
-                  <h1 class="font-editorial text-lg font-bold">ระบบหลังบ้าน · จัดการสมาชิกและยอดเงิน</h1>
-                  <button onclick="lockAdmin()" class="px-3 py-1.5 bg-[#FAF8F5] border border-[#C59B27] rounded font-semibold">ออกหลังบ้าน</button>
-                </div>
-
-                <div class="bg-white border border-[#C59B27] rounded-xl p-4 space-y-2">
-                  <div class="flex justify-between items-center">
-                    <b class="text-sm">แจ้งเตือนผู้สมัครใหม่สำหรับ "อ๊อฟ" (${unread} รายการใหม่)</b>
-                    <button onclick="markAlertsRead()" class="text-[#8C6A10] underline">รับทราบทั้งหมด</button>
-                  </div>
-                  ${alerts.length === 0 ? '<p class="text-[#5C544B]">ยังไม่มีผู้สมัครใหม่</p>' : alerts.slice(0, 8).map((a) => `
-                    <div class="flex justify-between items-center p-2 rounded ${a.readByAdmin ? 'bg-[#FAF8F5]' : 'bg-amber-50 border border-[#C59B27]'}">
-                      <span>${a.memberId} · โทร ${a.phone}</span>
-                      <button onclick="selectAdminMember('${a.phone}')" class="px-2 py-1 bg-[#C59B27] rounded font-bold">จัดการ/เติมเงิน</button>
-                    </div>
-                  `).join('')}
-                </div>
-
-                <div class="bg-white border border-[#C59B27] rounded-xl p-4 space-y-4">
-                  <div class="space-y-2">
-                    <div class="flex items-center justify-between">
-                      <span class="font-bold text-sm">ค้นหาและเลือกสมาชิก (${filteredMembers.length}/${memberList.length} คน)</span>
-                      ${q ? `<button onclick="clearAdminSearch()" class="text-[#8C6A10] underline">ล้างการค้นหา</button>` : ''}
-                    </div>
-                    <div class="relative">
-                      <span class="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">${ICONS.search}</span>
-                      <input
-                        id="admin-member-search"
-                        type="text"
-                        value="${escHtml(adminSearchQuery)}"
-                        oninput="onAdminSearch(this.value)"
-                        placeholder="พิมพ์เบอร์โทรศัพท์ หรือรหัสสมาชิก SV-... เพื่อค้นหาทันที"
-                        class="w-full pl-9 pr-3 py-2.5 bg-[#FAF8F5] border border-[#C59B27]/60 rounded-lg outline-none focus:border-[#C59B27]"
-                      />
-                    </div>
-                  </div>
-
-                  <div id="admin-member-pills" class="flex flex-wrap gap-2 max-h-40 overflow-y-auto">
-                    ${filteredMembers.length === 0
-                      ? `<p class="text-[#5C544B] py-1">ไม่พบสมาชิกที่ตรงกับ "${escHtml(adminSearchQuery)}"</p>`
-                      : filteredMembers.map((m) => `
-                        <button onclick="selectAdminMember('${m.phone}')" class="px-2.5 py-1.5 rounded border ${sel && sel.phone === m.phone ? 'bg-[#C59B27] font-bold' : 'bg-[#FAF8F5] border-[#C59B27]/40'}">
-                          ${m.memberId} (${m.phone}) · ${fmt(m.totalBalanceBaht)} ฿ ${m.suspended ? '· [ระงับ]' : ''}
-                        </button>
-                      `).join('')}
-                  </div>
-
-                  ${sel ? `
-                    <div class="p-3.5 bg-[#FAF8F5] rounded-xl border border-[#C59B27]/40 space-y-4">
-                      <div class="flex flex-wrap justify-between items-center gap-2 border-b border-[#C59B27]/25 pb-2.5">
-                        <div>
-                          สมาชิกที่เลือก: <b>${sel.memberId} (${sel.phone})</b> | ยอดเงินปัจจุบัน: <b class="text-[#8C6A10]">${fmt(sel.totalBalanceBaht)} บาท</b> | ธุรกรรม: <b>${fmt(sel.transactionBalanceBaht)} บาท</b>
-                        </div>
-                        <div class="flex flex-wrap gap-2">
-                          <button onclick="toggleSuspendMember('${sel.phone}')" class="px-3 py-1.5 rounded font-bold border ${sel.suspended ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-amber-100 text-amber-950 border-amber-500'}">
-                            ${sel.suspended ? 'ปลดระงับสมาชิก' : 'ระงับสมาชิก'}
-                          </button>
-                          <button onclick="deleteMember('${sel.phone}')" class="px-3 py-1.5 rounded font-bold bg-red-50 text-red-700 border border-red-400">
-                            ลบสมาชิก
-                          </button>
-                        </div>
-                      </div>
-
-                      <div class="space-y-1.5">
-                        <div class="font-bold text-[#1E1B18]">ปรับยอดเงินสมาชิกโดยตรง</div>
-                        <div class="flex gap-2">
-                          <input id="adj-amt" type="number" value="10000" class="flex-1 p-2 bg-white border border-[#C59B27]/60 rounded" />
-                          <button onclick="adminAdjust(1)" class="px-3 py-2 bg-[#C59B27] font-bold rounded">+ เติมเงิน / เพิ่มยอด</button>
-                          <button onclick="adminAdjust(-1)" class="px-3 py-2 bg-white border border-red-400 text-red-700 font-bold rounded">- หักยอด / ถอน</button>
-                        </div>
-                      </div>
-
-                      <div class="bg-white border border-[#C59B27]/40 rounded-lg p-3 space-y-2">
-                        <div class="font-bold">คำขอเติมเงิน / ถอนเงินที่รออนุมัติ (${pendingTxs.length} รายการ)</div>
-                        ${pendingTxs.length === 0 ? '<p class="text-[#5C544B]">ไม่มีรายการคำขอเติม/ถอนที่รออนุมัติ</p>' : pendingTxs.map((tx) => `
-                          <div class="flex flex-wrap justify-between items-center gap-2 p-2 bg-[#FAF8F5] rounded border border-[#C59B27]/25">
-                            <div>
-                              <b>${tx.title}</b> · ยอด <b>${fmt(Math.abs(tx.amountBaht))} บาท</b>
-                              <span class="text-[#5C544B]">(${tx.status})</span>
-                            </div>
-                            <div class="flex gap-1.5">
-                              <button onclick="reviewMemberTx('${sel.phone}', '${tx.id}', true)" class="px-2.5 py-1 bg-emerald-600 text-white font-bold rounded">อนุมัติ</button>
-                              <button onclick="reviewMemberTx('${sel.phone}', '${tx.id}', false)" class="px-2.5 py-1 bg-red-50 text-red-700 border border-red-400 font-bold rounded">ปฏิเสธ</button>
-                            </div>
-                          </div>
-                        `).join('')}
-                      </div>
-
-                      <div class="grid md:grid-cols-2 gap-3">
-                        <div class="bg-white border border-[#C59B27]/40 rounded-lg p-3 space-y-2">
-                          <div class="font-bold">แก้ไขเบอร์โทรศัพท์และรหัสผ่านเข้าสู่ระบบ</div>
-                          <div class="space-y-2">
-                            <input id="adm-edit-phone" value="${sel.phone}" placeholder="เบอร์โทรศัพท์ใหม่" class="w-full p-2 bg-[#FAF8F5] border border-[#C59B27]/50 rounded" />
-                            <input id="adm-edit-pass" value="${(users.find((u) => u.phone === sel.phone)?.password) || ''}" placeholder="รหัสผ่านเข้าสู่ระบบ (6-8 หลัก)" class="w-full p-2 bg-[#FAF8F5] border border-[#C59B27]/50 rounded" />
-                            <button onclick="saveMemberCredentials('${sel.phone}')" class="w-full py-2 bg-[#C59B27] font-bold rounded">บันทึกเบอร์โทรและรหัสผ่าน</button>
-                          </div>
-                        </div>
-
-                        <div class="bg-white border border-[#C59B27]/40 rounded-lg p-3 space-y-2">
-                          <div class="font-bold">แก้ไขบัญชีธนาคารและรหัสธุรกรรม (รหัสถอน 6 หลัก)</div>
-                          <div class="space-y-2">
-                            <select id="adm-bk-name" class="w-full p-2 bg-[#FAF8F5] border border-[#C59B27]/50 rounded">
-                              ${BANK_LIST.map((b) => `<option ${curBank.bankName === b ? 'selected' : ''}>${b}</option>`).join('')}
-                            </select>
-                            <div class="grid grid-cols-2 gap-2">
-                              <input id="adm-bk-holder" value="${curBank.accountHolder || ''}" placeholder="ชื่อบัญชี" class="p-2 bg-[#FAF8F5] border border-[#C59B27]/50 rounded" />
-                              <input id="adm-bk-num" value="${curBank.accountNumber || ''}" placeholder="เลขบัญชี" class="p-2 bg-[#FAF8F5] border border-[#C59B27]/50 rounded" />
-                            </div>
-                            <div class="flex gap-2 items-center">
-                              <input id="adm-tx-pin" maxlength="6" value="${sel.withdrawalPin || ''}" placeholder="รหัสถอน 6 หลัก" class="flex-1 p-2 bg-[#FAF8F5] border border-[#C59B27]/50 rounded" />
-                              <button onclick="saveMemberBankAndPin('${sel.phone}')" class="px-3 py-2 bg-[#C59B27] font-bold rounded whitespace-nowrap">บันทึกธนาคาร & รหัส</button>
-                              <button onclick="clearMemberPin('${sel.phone}')" class="px-2.5 py-2 bg-[#FAF8F5] border border-[#C59B27]/60 rounded whitespace-nowrap">ล้างรหัส</button>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div class="bg-white border border-[#C59B27]/40 rounded-lg p-3 space-y-3">
-                        <div class="font-bold">ควบคุมการล็อกเลเวล และล็อกเฉพาะภาพ/ราคาในแต่ละเลเวล</div>
-                        <div class="flex flex-wrap gap-1.5">
-                          ${[1, 2, 3, 4, 5].map((lv) => {
-                            const lk = sel.lockedLevels.includes(lv);
-                            return `<button onclick="toggleLvlLock('${sel.phone}', ${lv})" class="px-2.5 py-1 rounded border font-semibold ${lk ? 'bg-red-50 border-red-400 text-red-700' : 'bg-[#FAF8F5] border-[#C59B27]/40'}">${lk ? 'ปลดล็อกทั้ง' : 'ล็อกทั้ง'} เลเวล ${lv}</button>`;
-                          }).join('')}
-                        </div>
-
-                        <div class="pt-2 border-t border-[#C59B27]/25 space-y-2">
-                          <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="font-semibold text-[#8C6A10]">เลือกเลเวลเพื่อล็อก/ยกเลิกเฉพาะราคาหรือภาพ:</span>
-                            <div class="flex flex-wrap gap-1">
-                              ${[1, 2, 3, 4, 5].map((lv) => `
-                                <button onclick="setAdminPriceLevelTab(${lv})" class="px-2.5 py-1 rounded border font-bold ${adminPriceLevelTab === lv ? 'bg-[#C59B27] text-[#1E1B18]' : 'bg-[#FAF8F5] border-[#C59B27]/40 text-[#5C544B]'}">เลเวล ${lv}</button>
-                              `).join('')}
-                            </div>
-                          </div>
-                          <div class="grid sm:grid-cols-3 gap-2">
-                            ${priceLevelItems.map((it) => {
-                              const slotKey = getAuctionLockKey(it);
-                              const itemLocked = sel.lockedItemIds.includes(slotKey) || sel.lockedItemIds.includes(it.id);
-                              const lvLocked = sel.lockedLevels.includes(it.level);
-                              return `
-                                <div class="p-2.5 rounded-lg border ${itemLocked ? 'bg-red-50/70 border-red-400' : 'bg-[#FAF8F5] border-[#C59B27]/35'} flex flex-col justify-between gap-2">
-                                  <div>
-                                    <div class="font-bold text-[#1E1B18]">ภาพ ${it.slotIndex + 1} · ราคา ${fmt(it.priceBaht)} บาท</div>
-                                    <div class="text-[11px] text-[#5C544B] truncate">${it.titleTh}</div>
-                                    <div class="text-[11px] text-[#8C6A10]">คอมมิชชั่น +${fmt(it.commissionBaht)} บาท</div>
-                                  </div>
-                                  <button onclick="toggleItemPriceLock('${sel.phone}', '${slotKey}', '${it.id}', ${it.priceBaht})" class="w-full py-1.5 rounded font-bold border ${itemLocked ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-red-600 text-white border-red-700'}">
-                                    ${lvLocked ? 'ล็อกทั้งเลเวลอยู่' : itemLocked ? 'ยกเลิกล็อกราคานี้' : `ล็อกราคา ${fmt(it.priceBaht)} ฿`}
-                                  </button>
-                                </div>
-                              `;
-                            }).join('')}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ` : '<p class="text-[#5C544B]">ยังไม่มีข้อมูลสมาชิกในระบบ</p>'}
-                </div>
-              </main>`;
-          }
-        }
-
-        const confirmModalHtml = renderConfirmBidModal();
-
-        document.getElementById('app').innerHTML = `
-          <header class="sticky top-0 z-40 bg-[#FAF8F5]/95 border-b border-[#C59B27]/35">
-            <div class="max-w-6xl mx-auto px-3 sm:px-6 h-12 grid grid-cols-3 items-center">
-              <button onclick="setView('home')" class="text-left font-editorial text-sm sm:text-base font-bold truncate">หอศิลป์สุวรรณวิจิตร</button>
-              <span class="font-editorial text-base font-bold text-center select-none">${titleMap[activeView] || 'หน้าแรก'}</span>
-              <div class="text-right">
-                ${currentUser
-                  ? `<button onclick="logout()" class="px-2.5 py-1 text-xs font-semibold bg-white border border-[#C59B27] rounded">ออกระบบ</button>`
-                  : `<button onclick="openAuth('login')" class="px-2.5 py-1 text-xs font-bold bg-[#C59B27] rounded">เข้าสู่ระบบ</button>`}
-              </div>
-            </div>
-          </header>
-          ${toast ? `<div class="fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-emerald-600 border-2 border-emerald-800 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-lg">${toast}</div>` : ''}
-          ${mainHtml}
-          ${confirmModalHtml}
-          <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 border-t border-[#C59B27]/45">
-            <div class="max-w-3xl mx-auto grid grid-cols-4 h-14 text-[11px]">
-              ${[
-                ['home', 'หน้าแรก', ICONS.navHome],
-                ['auction', 'ประมูล', ICONS.navAuction],
-                ['timer', hasBid ? 'เวลา (กำลังนับ)' : 'เวลา', ICONS.navTimer],
-                ['account', 'บัญชี', ICONS.navAccount]
-              ].map(([v, lb, ic]) => `
-                <button onclick="setView('${v}')" class="flex flex-col items-center justify-center border-t-2 ${activeView === v ? 'bg-[#FAF8F5] border-[#C59B27] font-bold text-[#1E1B18]' : 'border-transparent text-[#5C544B]'}">
-                  ${ic}
-                  <span>${lb}</span>
-                </button>
-              `).join('')}
-            </div>
-          </nav>`;
-
-        if (restoreGalleryScrollNext && activeView === 'auction' && auctionStep === 'gallery') {
-          restoreGalleryScrollNext = false;
-          const targetY = galleryScrollY;
-          requestAnimationFrame(() => {
-            window.scrollTo({ top: targetY, behavior: 'auto' });
-          });
-        }
-      }
-
-      function renderConfirmBidModal() {
-        if (!confirmBidItemId) return '';
-        const item = auctions.find((i) => i.id === confirmBidItemId);
-        if (!item) return '';
-        return `
-          <div onclick="cancelConfirmBid()" class="fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
-            <div onclick="event.stopPropagation()" class="w-full max-w-sm bg-white border-2 border-[#C59B27] rounded-2xl p-5 space-y-4 shadow-2xl text-center">
-              <div class="font-editorial text-lg font-bold text-[#1E1B18]">ยืนยันการเข้าร่วมประมูล</div>
-              <div class="bg-[#FAF8F5] border border-[#C59B27]/40 rounded-xl p-3 text-xs space-y-1 text-left">
-                <div class="font-bold text-sm text-[#1E1B18]">${item.titleTh}</div>
-                <div class="text-[#5C544B]">ศิลปิน: ${item.artistTh}</div>
-                <div class="pt-1 text-[#1E1B18]">ราคาเข้าร่วม: <b>${fmt(item.priceBaht)} บาท</b></div>
-                <div class="text-[#8C6A10]">ค่าคอมมิชชั่น: <b>+${fmt(item.commissionBaht)} บาท</b></div>
-              </div>
-              <div class="grid grid-cols-2 gap-2.5 pt-1">
-                <button
-                  type="button"
-                  onclick="cancelConfirmBid()"
-                  class="py-2.5 px-4 rounded-xl bg-[#FAF8F5] hover:bg-[#EFE9DD] border border-[#C59B27]/60 font-bold text-sm text-[#1E1B18]"
-                >
-                  ยกเลิก
-                </button>
-                <button
-                  type="button"
-                  onclick="executeConfirmedBid('${item.id}')"
-                  class="btn-gold-cta py-2.5 px-4 rounded-xl font-bold text-sm text-[#1E1B18]"
-                >
-                  ยืนยัน
-                </button>
-              </div>
-            </div>
-          </div>`;
-      }
-
-      function renderAccountModal(ws) {
-        if (accountPanel === 'none') return '';
-        const panelTitles = {
-          topup: 'เติมเงินเข้าบัญชี',
-          withdraw: 'แจ้งถอนเงิน',
-          pin: 'ตั้งค่ารหัสถอน (6 ตัวเลข)',
-          bank: 'บัญชีธนาคารรับเงิน',
-          history: 'ประวัติธุรกรรมทั้งหมด',
-        };
-        let body = '';
-        if (accountPanel === 'topup') {
-          body = `
-            <form onsubmit="submitTopup(event)" class="space-y-3">
-              <div>
-                <label class="block text-xs font-semibold text-[#5C544B] mb-1">จำนวนเงินที่ต้องการเติม (ขั้นต่ำ 100 บาท)</label>
-                <input id="dep-amt" type="number" inputmode="numeric" min="100" required placeholder="ระบุจำนวนเงิน (บาท)" class="w-full p-2.5 bg-[#FAF8F5] border border-[#C59B27]/60 rounded-xl outline-none focus:border-[#C59B27]" />
-              </div>
-              <button class="w-full py-2.5 bg-[#C59B27] font-bold text-sm rounded-xl text-[#1E1B18]">ส่งคำขอเติมเงิน</button>
-            </form>`;
-        } else if (accountPanel === 'withdraw') {
-          body = `
-            <form onsubmit="submitWithdraw(event)" class="space-y-3">
-              <div class="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#C59B27]/35 text-xs flex justify-between">
-                <span class="text-[#5C544B]">ยอดเงินที่ถอนได้:</span>
-                <b class="text-[#8C6A10]">${fmt(ws.totalBalanceBaht)} บาท</b>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-[#5C544B] mb-1">จำนวนเงินถอน</label>
-                <input id="wd-amt" type="number" inputmode="numeric" min="100" required placeholder="ระบุจำนวนเงินถอน (บาท)" class="w-full p-2.5 bg-[#FAF8F5] border border-[#C59B27]/60 rounded-xl outline-none focus:border-[#C59B27]" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-[#5C544B] mb-1">รหัสถอน 6 หลัก</label>
-                <input id="wd-pin" type="password" inputmode="numeric" maxlength="6" required placeholder="กรอกรหัสถอน 6 หลัก" class="w-full p-2.5 bg-[#FAF8F5] border border-[#C59B27]/60 rounded-xl outline-none focus:border-[#C59B27]" />
-              </div>
-              <button class="w-full py-2.5 bg-[#C59B27] font-bold text-sm rounded-xl text-[#1E1B18]">ส่งคำขอถอนเงิน</button>
-            </form>`;
-        } else if (accountPanel === 'pin') {
-          body = ws.withdrawalPin
-            ? `<div class="p-3 bg-[#FAF8F5] border border-[#C59B27]/40 rounded-xl text-xs text-[#5C544B] space-y-2">
-                <p class="font-semibold text-[#1E1B18]">คุณได้ตั้งค่ารหัสถอน 6 หลักเรียบร้อยแล้ว</p>
-                <p>เพื่อความปลอดภัยสูงสุด สมาชิกไม่สามารถเปลี่ยนรหัสถอนด้วยตนเองได้ หากต้องการแก้ไขกรุณาติดต่อฝ่ายบริการ</p>
-              </div>`
-            : `<form onsubmit="submitPin(event)" class="space-y-3">
-                <div>
-                  <label class="block text-xs font-semibold text-[#5C544B] mb-1">กำหนดรหัสถอน (ตัวเลข 6 หลัก)</label>
-                  <input id="new-pin" type="tel" inputmode="numeric" maxlength="6" required placeholder="ตั้งรหัสถอน 6 หลัก" class="w-full p-2.5 bg-[#FAF8F5] border border-[#C59B27]/60 rounded-xl outline-none focus:border-[#C59B27]" />
-                </div>
-                <button class="w-full py-2.5 bg-[#C59B27] font-bold text-sm rounded-xl text-[#1E1B18]">บันทึกรหัสถอน</button>
-              </form>`;
-        } else if (accountPanel === 'bank') {
-          body = ws.bankAccount
-            ? `<div class="p-3.5 bg-[#FAF8F5] border border-[#C59B27]/40 rounded-xl text-xs space-y-1.5">
-                <div class="text-[#8C6A10] font-bold">บัญชีธนาคารที่ผูกไว้แล้ว</div>
-                <div class="font-bold text-sm text-[#1E1B18]">${ws.bankAccount.bankName}</div>
-                <div class="text-[#5C544B]">ชื่อบัญชี: <b class="text-[#1E1B18]">${ws.bankAccount.accountHolder}</b></div>
-                <div class="text-[#5C544B]">เลขบัญชี: <b class="text-[#1E1B18]">${maskBank(ws.bankAccount.accountNumber)}</b></div>
-              </div>`
-            : `<form onsubmit="submitBank(event)" class="space-y-3">
-                <div>
-                  <label class="block text-xs font-semibold text-[#5C544B] mb-1">เลือกธนาคาร</label>
-                  <select id="bk-name" class="w-full p-2.5 bg-[#FAF8F5] border border-[#C59B27]/60 rounded-xl outline-none focus:border-[#C59B27]">
-                    ${BANK_LIST.map((b) => `<option>${b}</option>`).join('')}
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-[#5C544B] mb-1">ชื่อบัญชี (ตรงกับบัตรประชาชน)</label>
-                  <input id="bk-holder" required placeholder="ระบุชื่อ-นามสกุลบัญชี" class="w-full p-2.5 bg-[#FAF8F5] border border-[#C59B27]/60 rounded-xl outline-none focus:border-[#C59B27]" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-[#5C544B] mb-1">เลขที่บัญชีธนาคาร</label>
-                  <input id="bk-num" type="tel" inputmode="numeric" required minlength="10" maxlength="12" placeholder="เลขบัญชี 10-12 หลัก" class="w-full p-2.5 bg-[#FAF8F5] border border-[#C59B27]/60 rounded-xl outline-none focus:border-[#C59B27]" />
-                </div>
-                <button class="w-full py-2.5 bg-[#C59B27] font-bold text-sm rounded-xl text-[#1E1B18]">ผูกบัญชีธนาคาร</button>
-              </form>`;
-        } else if (accountPanel === 'history') {
-          body = ws.txHistory.length === 0
-            ? '<p class="text-xs text-[#5C544B] text-center py-4">ยังไม่มีรายการธุรกรรม</p>'
-            : `<div class="max-h-72 overflow-y-auto divide-y divide-[#C59B27]/20">
-                ${ws.txHistory.slice(0, 20).map((t) => `
-                  <div class="flex justify-between items-center py-2.5 text-xs gap-2">
-                    <div>
-                      <div class="font-semibold text-[#1E1B18]">${t.title}</div>
-                      <div class="text-[11px] text-[#5C544B]">สถานะ: ${t.status}</div>
-                    </div>
-                    <b class="shrink-0 ${Number(t.amountBaht) < 0 ? 'text-red-700' : 'text-[#8C6A10]'}">${fmt(t.amountBaht)} ฿</b>
-                  </div>
-                `).join('')}
-              </div>`;
-        }
-
-        return `
-          <div onclick="setAccPanel('none')" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3.5">
-            <div onclick="event.stopPropagation()" class="w-full max-w-md bg-white border-2 border-[#C59B27] rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-xl">
-              <div class="flex justify-between items-center border-b border-[#C59B27]/25 pb-2.5">
-                <h3 class="font-editorial font-bold text-base sm:text-lg text-[#1E1B18]">${panelTitles[accountPanel] || 'จัดการบัญชี'}</h3>
-                <button type="button" onclick="setAccPanel('none')" class="px-3 py-1 text-xs font-semibold bg-[#FAF8F5] border border-[#C59B27]/60 rounded-lg">ปิด</button>
-              </div>
-              ${body}
-            </div>
-          </div>`;
-      }
-
-      window.selectArt = (id) => { selectedArt = ARTWORKS.find((a) => a.id === id) || ARTWORKS[0]; render(); };
-      window.setOriginFilter = (f) => { filterOrigin = f; render(); };
-      window.togglePause = (p) => { sliderPaused = p; render(); };
-
-      // ฟังก์ชันนำทางหน้าคั่นคุณค่างานศิลปะ -> หน้าเลือกรูป -> หน้ารายละเอียด -> ยืนยัน/ยกเลิก -> หน้าเวลา
-      window.openLvlModal = (lv) => {
-        selectedLevelNum = lv;
-        auctionStep = 'art_value';
-        selectedAuctionItemId = null;
-        confirmBidItemId = null;
-        galleryScrollY = 0;
-        slideIdx = 0;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        render();
-      };
-      window.backToLevels = () => {
-        auctionStep = 'levels';
-        selectedLevelNum = null;
-        selectedAuctionItemId = null;
-        confirmBidItemId = null;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        render();
-      };
-      window.goToLevelGallery = (lv) => {
-        selectedLevelNum = lv || selectedLevelNum;
-        auctionStep = 'gallery';
-        galleryScrollY = 0;
-        window.scrollTo({ top: 0, behavior: 'auto' });
-        render();
-      };
-      window.backToArtValue = () => {
-        auctionStep = 'art_value';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        render();
-      };
-      window.openAuctionDetail = (itemId) => {
-        galleryScrollY = window.scrollY || window.pageYOffset || 0;
-        selectedAuctionItemId = itemId;
-        auctionStep = 'detail';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        render();
-      };
-      window.backToGallery = () => {
-        auctionStep = 'gallery';
-        restoreGalleryScrollNext = true;
-        render();
-      };
-      window.toggleDetailLike = (itemId) => {
-        if (likedIds.includes(itemId)) {
-          likedIds = likedIds.filter((x) => x !== itemId);
-        } else {
-          likedIds = [...likedIds, itemId];
-        }
-        render();
-      };
-      window.askConfirmBid = (itemId) => {
-        confirmBidItemId = itemId;
-        render();
-      };
-      window.cancelConfirmBid = () => {
-        confirmBidItemId = null;
-        render();
-      };
-      window.executeConfirmedBid = async (itemId) => {
-        confirmBidItemId = null;
-        await window.placeBid(itemId);
-      };
-
-      window.selectAuctionSlot = (idx) => {
-        const items = auctions.filter((i) => i.level === selectedLevelNum);
-        slideIdx = Math.max(0, Math.min(items.length - 1, idx));
-        render();
-      };
-      window.stepSlide = (d) => {
-        const items = auctions.filter((i) => i.level === selectedLevelNum);
-        slideIdx = Math.max(0, Math.min(items.length - 1, slideIdx + d));
-        render();
-      };
-      window.setAccPanel = (p) => {
-        accountPanel = p;
-        if (p === 'none') {
-          if (document.activeElement && typeof document.activeElement.blur === 'function') {
-            document.activeElement.blur();
-          }
-          resetViewportScale();
-        }
-        render();
-      };
-      window.openAuth = (m) => {
-        authMode = m;
-        authErrorMsg = '';
-        setView('auth');
-      };
-      window.onAuthInput = (field, val) => {
-        if (field === 'phone') authPhoneVal = val;
-        if (field === 'pass') authPassVal = val;
-        if (field === 'confirm') authConfirmVal = val;
-        if (authErrorMsg) {
-          authErrorMsg = '';
-        }
-      };
-      window.toggleAuthEye = (field) => {
-        if (field === 'pass') showAuthPass = !showAuthPass;
-        if (field === 'confirm') showAuthConfirm = !showAuthConfirm;
-        render();
-      };
-      window.logout = () => { currentUser = null; localStorage.removeItem(KEYS.SESSION); setView('home'); setToast('ออกจากระบบเรียบร้อย'); };
-
-      window.submitAuth = async (e) => {
-        e.preventDefault();
-        const rawPhone = document.getElementById('auth-phone')?.value ?? authPhoneVal;
-        const rawPass = document.getElementById('auth-pass')?.value ?? authPassVal;
-        const rawConf = document.getElementById('auth-confirm')?.value ?? authConfirmVal;
-
-        authPhoneVal = String(rawPhone);
-        authPassVal = String(rawPass);
-        authConfirmVal = String(rawConf);
-
-        const phone = authPhoneVal.replace(/\D/g, '').trim();
-        const pass = authPassVal.trim();
-
-        if (phone.length < 9) {
-          authErrorMsg = 'กรุณากรอกเบอร์โทรศัพท์ให้ถูกต้อง (อย่างน้อย 9 หลัก)';
-          return render();
-        }
-        if (pass.length < 6 || pass.length > 8) {
-          authErrorMsg = 'รหัสผ่านไม่ถูกต้อง (ต้องเป็นตัวเลข 6-8 หลัก)';
-          return render();
-        }
-
-        if (authMode === 'register') {
-          const conf = authConfirmVal.trim();
-          if (pass !== conf) {
-            authErrorMsg = 'รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน';
-            return render();
-          }
-          if (users.some((u) => u.phone === phone)) {
-            authErrorMsg = 'เบอร์โทรศัพท์นี้สมัครสมาชิกไว้แล้ว';
-            return render();
-          }
-          authErrorMsg = '';
-          const u = { phone, password: pass, createdAt: new Date().toISOString() };
-          users.push(u);
-          workspaces[phone] = newWorkspace(phone);
-          alerts.unshift({ id: 'al-' + Date.now(), phone, memberId: deriveId(phone), readByAdmin: false });
-          currentUser = u;
-          writeLS(KEYS.SESSION, u);
-          authPhoneVal = '';
-          authPassVal = '';
-          authConfirmVal = '';
-          await saveCloudState();
-          setView('home');
-          setToast('สมัครสมาชิกสำเร็จ');
-        } else {
-          await loadCloudState();
-          const u = users.find((x) => x.phone === phone && x.password === pass);
-          if (!u) {
-            authErrorMsg = 'เบอร์โทรศัพท์หรือรหัสผ่านไม่ถูกต้อง';
-            return render();
-          }
-          const wsCheck = normalizeWorkspace(phone, workspaces[phone]);
-          if (wsCheck.suspended) {
-            authErrorMsg = 'บัญชีนี้ถูกระงับการใช้งานชั่วคราว กรุณาติดต่อฝ่ายบริการ';
-            return render();
-          }
-          authErrorMsg = '';
-          if (!workspaces[phone]) workspaces[phone] = wsCheck;
-          currentUser = u;
-          writeLS(KEYS.SESSION, u);
-          authPhoneVal = '';
-          authPassVal = '';
-          authConfirmVal = '';
-          await saveCloudState();
-          setView('home');
-          setToast('เข้าสู่ระบบสำเร็จ');
-        }
-      };
-
-      window.placeBid = async (id) => {
-        if (!currentUser) return setToast('กรุณาเข้าสู่ระบบก่อนกดประมูล');
-        const ws = normalizeWorkspace(currentUser.phone, workspaces[currentUser.phone]);
-        workspaces[currentUser.phone] = ws;
-        if (ws.suspended) return setToast('บัญชีของคุณถูกระงับการใช้งาน ไม่สามารถกดประมูลได้');
-        const item = auctions.find((i) => i.id === id);
-        if (!item) return;
-        if (isAuctionItemLocked(ws, item)) return setToast(`ราคานี้ (${fmt(item.priceBaht)} บาท) ถูกล็อกโดยระบบหลังบ้าน`);
-        if (ws.totalBalanceBaht < item.priceBaht) return setToast('ยอดเงินทั้งหมดไม่เพียงพอ');
-        const now = Date.now();
-        ws.totalBalanceBaht -= item.priceBaht;
-        ws.transactionBalanceBaht += item.priceBaht;
-        ws.vipLevel = Math.max(ws.vipLevel, item.level);
-        ws.activeBid = { item, startedAt: now, endsAt: now + item.durationMinutes * 60000 };
-        ws.txHistory.unshift({ id: 'tx-' + now, title: 'ประมูล: ' + item.titleTh, amountBaht: -item.priceBaht, status: 'ย้ายเข้าธุรกรรม' });
-        await saveCloudState();
-        auctionStep = 'levels';
-        selectedLevelNum = null;
-        selectedAuctionItemId = null;
-        setView('timer');
-        setToast('เข้าร่วมประมูลสำเร็จ');
-      };
-
-      window.submitTopup = async (e) => {
-        e.preventDefault();
-        if (!currentUser) return setToast('กรุณาเข้าสู่ระบบก่อน');
-        const ws = normalizeWorkspace(currentUser.phone, workspaces[currentUser.phone]);
-        workspaces[currentUser.phone] = ws;
-        if (ws.suspended) return setToast('บัญชีของคุณถูกระงับการใช้งาน');
-        const amt = Number(document.getElementById('dep-amt').value);
-        ws.txHistory.unshift({ id: 'tx-' + Date.now(), type: 'topup', title: 'คำขอเติมเงิน', amountBaht: amt, status: 'รออนุมัติ' });
-        await saveCloudState();
-        setAccPanel('none');
-        setToast('ส่งคำขอเติมเงินเรียบร้อย');
-      };
-
-      window.submitWithdraw = async (e) => {
-        e.preventDefault();
-        if (!currentUser) return setToast('กรุณาเข้าสู่ระบบก่อน');
-        const ws = normalizeWorkspace(currentUser.phone, workspaces[currentUser.phone]);
-        workspaces[currentUser.phone] = ws;
-        if (ws.suspended) return setToast('บัญชีของคุณถูกระงับการใช้งาน');
-        const amt = Number(document.getElementById('wd-amt').value);
-        const pin = document.getElementById('wd-pin').value;
-        if (!ws.bankAccount || !ws.withdrawalPin) return setToast('กรุณาผูกบัญชีและตั้งรหัสถอนก่อน');
-        if (pin !== ws.withdrawalPin) return setToast('รหัสถอนไม่ถูกต้อง');
-        if (amt > ws.totalBalanceBaht) return setToast('ยอดเงินไม่เพียงพอ');
-        ws.totalBalanceBaht -= amt;
-        ws.txHistory.unshift({ id: 'tx-' + Date.now(), type: 'withdraw', title: 'คำขอถอนเงิน', amountBaht: -amt, status: 'รออนุมัติ' });
-        await saveCloudState();
-        setAccPanel('none');
-        setToast('ส่งคำขอถอนเงินเรียบร้อย');
-      };
-
-      window.submitPin = async (e) => {
-        e.preventDefault();
-        if (!currentUser) return setToast('กรุณาเข้าสู่ระบบก่อน');
-        const ws = normalizeWorkspace(currentUser.phone, workspaces[currentUser.phone]);
-        ws.withdrawalPin = document.getElementById('new-pin').value;
-        workspaces[currentUser.phone] = ws;
-        await saveCloudState();
-        setAccPanel('none');
-        setToast('บันทึกรหัสถอน 6 หลักเรียบร้อย');
-      };
-
-      window.submitBank = async (e) => {
-        e.preventDefault();
-        if (!currentUser) return setToast('กรุณาเข้าสู่ระบบก่อน');
-        const ws = normalizeWorkspace(currentUser.phone, workspaces[currentUser.phone]);
-        ws.bankAccount = {
-          bankName: document.getElementById('bk-name').value,
-          accountHolder: document.getElementById('bk-holder').value,
-          accountNumber: document.getElementById('bk-num').value,
-        };
-        workspaces[currentUser.phone] = ws;
-        await saveCloudState();
-        setAccPanel('none');
-        setToast('ผูกบัญชีธนาคารเรียบร้อย');
-      };
-
-      window.unlockAdmin = (e) => {
-        if (e) e.preventDefault();
-        const inputEl = document.getElementById('admin-pin');
-        const val = String(inputEl ? inputEl.value : '').replace(/\D/g, '').trim();
-        if (val !== ADMIN_PASSCODE) return setToast('รหัสผ่านไม่ถูกต้อง (ใส่ 195466)');
-        adminUnlocked = true;
-        localStorage.setItem(KEYS.TAB_ADMIN, '1');
-        sessionStorage.setItem(KEYS.TAB_ADMIN, '1');
-        resetViewportScale();
-        render();
-      };
-      window.lockAdmin = () => {
-        adminUnlocked = false;
-        localStorage.removeItem(KEYS.TAB_ADMIN);
-        sessionStorage.removeItem(KEYS.TAB_ADMIN);
-        setView('home');
-      };
-      window.onAdminSearch = (val) => {
-        adminSearchQuery = val;
-        const q = String(val || '').trim().toLowerCase();
-        const list = Object.values(workspaces);
-        const matches = q
-          ? list.filter((m) =>
-              String(m.phone || '').toLowerCase().includes(q) ||
-              String(m.memberId || '').toLowerCase().includes(q)
-            )
-          : list;
-        if (matches.length > 0 && !matches.some((m) => m.phone === adminSelectedPhone)) {
-          adminSelectedPhone = matches[0].phone;
-        }
-        render();
-        const inp = document.getElementById('admin-member-search');
-        if (inp) {
-          inp.focus();
-          const len = inp.value.length;
-          inp.setSelectionRange(len, len);
-        }
-      };
-      window.clearAdminSearch = () => {
-        adminSearchQuery = '';
-        render();
-      };
-      window.selectAdminMember = (p) => { adminSelectedPhone = p; render(); };
-      window.setAdminPriceLevelTab = (lv) => { adminPriceLevelTab = lv; render(); };
-      window.markAlertsRead = async () => {
-        alerts = alerts.map((a) => ({ ...a, readByAdmin: true }));
-        await saveCloudState();
-        render();
-      };
-      window.adminAdjust = async (dir) => {
-        const amt = Math.abs(Number(document.getElementById('adj-amt').value || 0)) * dir;
-        const ws = normalizeWorkspace(adminSelectedPhone, workspaces[adminSelectedPhone]);
-        if (!ws || ws.totalBalanceBaht + amt < 0) return setToast('ไม่สามารถหักเกินยอดคงเหลือได้');
-        ws.totalBalanceBaht += amt;
-        ws.txHistory.unshift({ id: 'tx-' + Date.now(), title: dir > 0 ? 'แอดมินเพิ่มยอดเงิน' : 'แอดมินหักยอดเงิน', amountBaht: amt, status: 'อนุมัติแล้ว' });
-        workspaces[adminSelectedPhone] = ws;
-        await saveCloudState();
-        render();
-        setToast('ปรับยอดเงินและซิงก์เข้าบัญชีสมาชิกเรียบร้อย');
-      };
-      window.reviewMemberTx = async (phone, txId, approved) => {
-        const ws = normalizeWorkspace(phone, workspaces[phone]);
-        const idx = ws.txHistory.findIndex((t) => t.id === txId);
-        if (idx === -1) return;
-        const tx = ws.txHistory[idx];
-        const absAmt = Math.abs(Number(tx.amountBaht) || 0);
-        const isWithdraw = tx.type === 'withdraw' || Number(tx.amountBaht) < 0 || String(tx.title || '').includes('ถอน');
-        if (approved) {
-          if (!isWithdraw) {
-            ws.totalBalanceBaht += absAmt;
-          }
-          tx.status = 'อนุมัติแล้ว';
-          setToast(`อนุมัติรายการ "${tx.title}" ${fmt(absAmt)} บาทเรียบร้อย`);
-        } else {
-          if (isWithdraw) {
-            ws.totalBalanceBaht += absAmt;
-          }
-          tx.status = 'ปฏิเสธ';
-          setToast(`ปฏิเสธรยการ "${tx.title}" แล้ว`);
-        }
-        ws.txHistory[idx] = tx;
-        workspaces[phone] = ws;
-        await saveCloudState();
-        render();
-      };
-      window.toggleSuspendMember = async (phone) => {
-        const ws = normalizeWorkspace(phone, workspaces[phone]);
-        ws.suspended = !ws.suspended;
-        workspaces[phone] = ws;
-        await saveCloudState();
-        render();
-        setToast(ws.suspended ? `ระงับสมาชิก ${phone} เรียบร้อย` : `ปลดระงับสมาชิก ${phone} เรียบร้อย`);
-      };
-      window.deleteMember = async (phone) => {
-        if (Object.keys(workspaces).length <= 1) return setToast('ต้องมีสมาชิกอย่างน้อย 1 รายในระบบ');
-        delete workspaces[phone];
-        users = users.filter((u) => u.phone !== phone);
-        alerts = alerts.filter((a) => a.phone !== phone);
-        if (currentUser?.phone === phone) {
-          currentUser = null;
-          localStorage.removeItem(KEYS.SESSION);
-        }
-        adminSelectedPhone = Object.keys(workspaces)[0] || '';
-        await saveCloudState();
-        render();
-        setToast(`ลบสมาชิก ${phone} เรียบร้อย`);
-      };
-      window.saveMemberCredentials = async (oldPhone) => {
-        const nextPhone = String(document.getElementById('adm-edit-phone').value || '').replace(/\D/g, '').trim();
-        const nextPass = String(document.getElementById('adm-edit-pass').value || '').trim();
-        if (nextPhone.length < 9) return setToast('กรุณากรอกเบอร์โทรศัพท์อย่างน้อย 9 หลัก');
-        if (nextPass.length < 6) return setToast('กรุณากรอกรหัสผ่านอย่างน้อย 6 ตัวอักษร');
-        if (nextPhone !== oldPhone && workspaces[nextPhone]) return setToast('เบอร์โทรศัพท์ใหม่ซ้ำกับสมาชิกอื่น');
-
-        const ws = normalizeWorkspace(nextPhone, workspaces[oldPhone]);
-        ws.phone = nextPhone;
-        ws.memberId = deriveId(nextPhone);
-        if (oldPhone !== nextPhone) {
-          delete workspaces[oldPhone];
-        }
-        workspaces[nextPhone] = ws;
-
-        const uIdx = users.findIndex((u) => u.phone === oldPhone);
-        if (uIdx !== -1) {
-          users[uIdx] = { ...users[uIdx], phone: nextPhone, password: nextPass };
-        } else {
-          users.push({ phone: nextPhone, password: nextPass, createdAt: new Date().toISOString() });
-        }
-
-        alerts = alerts.map((a) => (a.phone === oldPhone ? { ...a, phone: nextPhone, memberId: deriveId(nextPhone) } : a));
-        if (currentUser?.phone === oldPhone) {
-          currentUser = { ...currentUser, phone: nextPhone, password: nextPass };
-          writeLS(KEYS.SESSION, currentUser);
-        }
-        adminSelectedPhone = nextPhone;
-        await saveCloudState();
-        render();
-        setToast('บันทึกเบอร์โทรศัพท์และรหัสผ่านเรียบร้อย');
-      };
-      window.saveMemberBankAndPin = async (phone) => {
-        const ws = normalizeWorkspace(phone, workspaces[phone]);
-        const bankName = document.getElementById('adm-bk-name').value;
-        const accountHolder = String(document.getElementById('adm-bk-holder').value || '').trim();
-        const accountNumber = String(document.getElementById('adm-bk-num').value || '').trim();
-        const txPin = String(document.getElementById('adm-tx-pin').value || '').replace(/\D/g, '').trim();
-
-        if (accountHolder || accountNumber) {
-          ws.bankAccount = { bankName, accountHolder, accountNumber };
-        }
-        if (txPin) {
-          if (txPin.length !== 6) return setToast('รหัสธุรกรรม (รหัสถอน) ต้องเป็นตัวเลข 6 หลัก');
-          ws.withdrawalPin = txPin;
-        }
-        workspaces[phone] = ws;
-        await saveCloudState();
-        render();
-        setToast('บันทึกบัญชีธนาคารและรหัสธุรกรรมเรียบร้อย');
-      };
-      window.clearMemberPin = async (phone) => {
-        const ws = normalizeWorkspace(phone, workspaces[phone]);
-        ws.withdrawalPin = null;
-        workspaces[phone] = ws;
-        await saveCloudState();
-        render();
-        setToast('ล้างรหัสธุรกรรม (รหัสถอน) เรียบร้อย');
-      };
-      window.toggleLvlLock = async (p, lv) => {
-        const ws = normalizeWorkspace(p, workspaces[p]);
-        ws.lockedLevels = ws.lockedLevels.includes(lv) ? ws.lockedLevels.filter((x) => x !== lv) : [...ws.lockedLevels, lv];
-        workspaces[p] = ws;
-        await saveCloudState();
-        render();
-      };
-      window.toggleItemPriceLock = async (p, slotKey, itemId, priceBaht) => {
-        const ws = normalizeWorkspace(p, workspaces[p]);
-        const exists = ws.lockedItemIds.includes(slotKey) || ws.lockedItemIds.includes(itemId);
-        if (exists) {
-          ws.lockedItemIds = ws.lockedItemIds.filter((k) => k !== slotKey && k !== itemId);
-          setToast(`ยกเลิกล็อกราคา ${fmt(priceBaht)} บาทแล้ว สามารถกดประมูลได้ตามปกติ`);
-        } else {
-          ws.lockedItemIds = [...ws.lockedItemIds, slotKey];
-          setToast(`ล็อกราคา ${fmt(priceBaht)} บาทแล้ว สมาชิกจะไม่สามารถกดประมูลราคานี้ได้`);
-        }
-        workspaces[p] = ws;
-        await saveCloudState();
-        render();
-      };
-
-      render();
-      loadCloudState();
-    </script>
-  </body>
+        container.appendChild(card);
+      });
+    }
+
+    function renderArtworks(levelId) {
+      const level = LEVELS_DATA.find((l) => l.id === levelId) || LEVELS_DATA[0];
+      document.getElementById('artworkLevelTitle').textContent = `${level.name} (คอมฯ ${level.rate}% เท่ากันทั้ง 3 ภาพ)`;
+
+      const container = document.getElementById('artworksListContainer');
+      container.innerHTML = '';
+
+      // เรียงลำดับตามราคาจากน้อยไปมาก
+      const sortedArtworks = [...level.artworks].sort((a, b) => a.price - b.price);
+
+      sortedArtworks.forEach((art) => {
+        const comm = calcCommission(art.price, level.rate);
+
+        const card = document.createElement('div');
+        card.className = 'artwork-card';
+
+        // สร้างส่วนรูปภาพแยกต่างหาก เพื่อให้กดได้เฉพาะที่ตัวรูปภาพเท่านั้น
+        const imgBtn = document.createElement('button');
+        imgBtn.type = 'button';
+        imgBtn.className = 'artwork-image-trigger';
+        imgBtn.setAttribute('aria-label', `ดูรายละเอียด ${art.title}`);
+        imgBtn.innerHTML = `<img src="${art.img}" alt="${art.title}" onerror="this.style.opacity='0.25'" />`;
+        imgBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          artworkScrollY = window.scrollY;
+          renderArtworkDetail(level, art, comm);
+          showView('detail', false);
+        });
+
+        // แถวที่ 1: ซ้าย = ราคา, ขวา = ค่าคอมมิชชั่น
+        // แถวที่ 2: ซ้าย = คนเข้าร่วม, ขวา = ยอดกดไลฟ์ใจ (โชว์ตัวเลขเฉยๆ กดไม่ได้)
+        const infoGrid = document.createElement('div');
+        infoGrid.className = 'artwork-info-grid';
+        infoGrid.innerHTML = `
+          <div class="artwork-row row-1">
+            <span class="col-left-price">ราคา: ${formatNum(art.price)} บาท</span>
+            <span class="col-right-comm">คอมฯ (${level.rate}%): ${formatNum(comm)} บาท</span>
+          </div>
+          <div class="artwork-row row-2">
+            <span>ผู้เข้าร่วม: ${formatNum(art.participants)} คน</span>
+            <span class="like-display-only">ยอดไลฟ์ใจ: ${formatNum(art.likes)}</span>
+          </div>
+        `;
+
+        card.appendChild(imgBtn);
+        card.appendChild(infoGrid);
+        container.appendChild(card);
+      });
+    }
+
+    function renderArtworkDetail(level, art, comm) {
+      const box = document.getElementById('detailCardContainer');
+      box.innerHTML = `
+        <img src="${art.img}" alt="${art.title}" onerror="this.style.display='none'" />
+        <div class="badge-pill">${level.name} · อัตรา ${level.rate}%</div>
+        <h2 class="detail-title">${art.title}</h2>
+        <div class="detail-kv"><span>ราคาผลงาน</span><strong>${formatNum(art.price)} บาท</strong></div>
+        <div class="detail-kv"><span>ค่าคอมมิชชั่น (${level.rate}%)</span><strong style="color: var(--gold-dark);">${formatNum(comm)} บาท</strong></div>
+        <div class="detail-kv"><span>คนเข้าร่วม</span><span>${formatNum(art.participants)} คน</span></div>
+        <div class="detail-kv"><span>ยอดกดไลฟ์ใจ</span><span class="like-display-only">${formatNum(art.likes)}</span></div>
+      `;
+    }
+
+    // ผูกปุ่มต่างๆ
+    document.getElementById('btnGoToLevels').addEventListener('click', () => {
+      renderLevels();
+      showView('levels');
+    });
+
+    document.getElementById('btnBackToAuction').addEventListener('click', () => {
+      showView('auction');
+    });
+
+    document.getElementById('btnBackToLevels').addEventListener('click', () => {
+      renderLevels();
+      showView('levels');
+    });
+
+    document.getElementById('btnBackToArtworks').addEventListener('click', () => {
+      renderArtworks(currentLevelId);
+      showView('artworks', true);
+    });
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.nav;
+        if (target === 'levels') renderLevels();
+        if (target === 'artworks') renderArtworks(currentLevelId);
+        showView(target, target === 'artworks');
+      });
+    });
+
+    // เริ่มต้นที่หน้าประมูล
+    renderLevels();
+    showView('auction');
+  </script>
+</body>
 </html>
