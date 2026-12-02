@@ -181,11 +181,11 @@
       ];
 
       const LEVELS = [
-        { level: 1, name: 'เลเวล 1 · กนกปฐมบท', motif: 'ลายกนกเปลว', ratePercent: 10, priceRange: '2,000 – 20,000 บาท', commRange: '200 – 2,000 บาท (10%)' },
-        { level: 2, name: 'เลเวล 2 · ประจำยามวิจิตร', motif: 'ลายประจำยาม', ratePercent: 12, priceRange: '30,000 – 80,000 บาท', commRange: '3,600 – 9,600 บาท (12%)' },
-        { level: 3, name: 'เลเวล 3 · พุ่มข้าวบิณฑ์สยาม', motif: 'ลายพุ่มข้าวบิณฑ์', ratePercent: 14, priceRange: '100,000 – 200,000 บาท', commRange: '14,000 – 28,000 บาท (14%)' },
-        { level: 4, name: 'เลเวล 4 · บัวแก้วมณี', motif: 'ลายบัวแก้วมณี', ratePercent: 16, priceRange: '300,000 – 500,000 บาท', commRange: '48,000 – 80,000 บาท (16%)' },
-        { level: 5, name: 'เลเวล 5 · ช่อฟ้าสุวรรณ', motif: 'ลายช่อฟ้าสุวรรณ', ratePercent: 20, priceRange: '650,000 – 1,000,000 บาท', commRange: '130,000 – 200,000 บาท (20%)' },
+        { level: 1, name: 'เลเวล 1 · กนกปฐมบท', motif: 'ลายกนกเปลว', ratePercent: 10, priceRange: '2,000 – 20,000 บาท', commRange: '200 – 2,000 บาท (10%)', slotPrices: [2000, 10000, 20000] },
+        { level: 2, name: 'เลเวล 2 · ประจำยามวิจิตร', motif: 'ลายประจำยาม', ratePercent: 12, priceRange: '30,000 – 80,000 บาท', commRange: '3,600 – 9,600 บาท (12%)', slotPrices: [30000, 50000, 80000] },
+        { level: 3, name: 'เลเวล 3 · พุ่มข้าวบิณฑ์สยาม', motif: 'ลายพุ่มข้าวบิณฑ์', ratePercent: 14, priceRange: '100,000 – 200,000 บาท', commRange: '14,000 – 28,000 บาท (14%)', slotPrices: [100000, 150000, 200000] },
+        { level: 4, name: 'เลเวล 4 · บัวแก้วมณี', motif: 'ลายบัวแก้วมณี', ratePercent: 16, priceRange: '300,000 – 500,000 บาท', commRange: '48,000 – 80,000 บาท (16%)', slotPrices: [300000, 450000, 500000] },
+        { level: 5, name: 'เลเวล 5 · ช่อฟ้าสุวรรณ', motif: 'ลายช่อฟ้าสุวรรณ', ratePercent: 20, priceRange: '650,000 – 1,000,000 บาท', commRange: '130,000 – 200,000 บาท (20%)', slotPrices: [650000, 800000, 1000000] },
       ];
 
       const DEFAULT_AUCTIONS = [
@@ -205,6 +205,27 @@
         { id: 'lv5-1', slotIndex: 1, level: 5, titleTh: 'กองเรือสำเภายุคทองแห่งดัตช์', artistTh: 'เฮนดริก ฟาน เดอร์ เบิร์ก', priceBaht: 800000, commissionBaht: 160000, durationMinutes: 38, participants: 8150, likes: 126400, imageUrl: ARTWORKS[17].imageUrl },
         { id: 'lv5-2', slotIndex: 2, level: 5, titleTh: 'กระบวนพยุหยาตราทางชลมารคสุวรรณ', artistTh: 'ศ.ดร.วิจิตร บวรศิลป์', priceBaht: 1000000, commissionBaht: 200000, durationMinutes: 40, participants: 9280, likes: 148900, imageUrl: ARTWORKS[14].imageUrl },
       ];
+
+      function syncAuctionsToLevels(list) {
+        const source = Array.isArray(list) && list.length > 0 ? list : DEFAULT_AUCTIONS;
+        return source.map((it) => {
+          const lvNum = Number(it.level) || 1;
+          const lvObj = LEVELS.find((x) => x.level === lvNum) || LEVELS[0];
+          const slot = Number(it.slotIndex) || 0;
+          const defaultItem = DEFAULT_AUCTIONS.find((d) => d.level === lvNum && d.slotIndex === slot) || DEFAULT_AUCTIONS[0];
+          const priceBaht = lvObj.slotPrices[slot] ?? defaultItem.priceBaht;
+          const commissionBaht = Math.round((priceBaht * lvObj.ratePercent) / 100);
+          return {
+            ...defaultItem,
+            ...it,
+            id: it.id || defaultItem.id,
+            level: lvNum,
+            slotIndex: slot,
+            priceBaht,
+            commissionBaht,
+          };
+        });
+      }
 
       const BANK_LIST = [
         'ธนาคารกสิกรไทย (KBANK)',
@@ -307,7 +328,8 @@
       });
       writeLS(KEYS.WORKSPACES, workspaces);
 
-      let auctions = readLS(KEYS.AUCTIONS, DEFAULT_AUCTIONS);
+      let auctions = syncAuctionsToLevels(readLS(KEYS.AUCTIONS, DEFAULT_AUCTIONS));
+      writeLS(KEYS.AUCTIONS, auctions);
       let alerts = readLS(KEYS.ALERTS, []);
       let currentUser = readLS(KEYS.SESSION, null);
       let isSavingCloud = false;
@@ -328,7 +350,7 @@
           });
           workspaces = nextWs;
         }
-        if (Array.isArray(cloudData.auctions) && cloudData.auctions.length > 0) auctions = cloudData.auctions;
+        if (Array.isArray(cloudData.auctions) && cloudData.auctions.length > 0) auctions = syncAuctionsToLevels(cloudData.auctions);
         if (Array.isArray(cloudData.alerts)) alerts = cloudData.alerts;
 
         writeLS(KEYS.USERS, users);
@@ -352,6 +374,7 @@
       }
 
       async function saveCloudState() {
+        auctions = syncAuctionsToLevels(auctions);
         writeLS(KEYS.USERS, users);
         writeLS(KEYS.WORKSPACES, workspaces);
         writeLS(KEYS.AUCTIONS, auctions);
@@ -488,6 +511,7 @@
       window.addEventListener('storage', () => {
         users = readLS(KEYS.USERS, users);
         workspaces = readLS(KEYS.WORKSPACES, workspaces);
+        auctions = syncAuctionsToLevels(readLS(KEYS.AUCTIONS, auctions));
         alerts = readLS(KEYS.ALERTS, alerts);
         currentUser = readLS(KEYS.SESSION, currentUser);
         adminUnlocked = localStorage.getItem(KEYS.TAB_ADMIN) === '1';
@@ -695,6 +719,8 @@
 
             const verticalCards = items.map((it, idx) => {
               const itemLk = isAuctionItemLocked(ws, it);
+              const priceBaht = lvInfo.slotPrices[idx] ?? it.priceBaht;
+              const commissionBaht = Math.round((priceBaht * lvInfo.ratePercent) / 100);
               return `
                 <div class="bg-white border ${itemLk ? 'border-red-300/80 opacity-90' : 'border-[#C59B27]/60'} rounded-2xl p-3.5 space-y-2.5 shadow-sm">
                   <div class="flex justify-between items-center text-xs">
@@ -719,8 +745,8 @@
                     </div>
 
                     <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#C59B27]/25 text-xs sm:text-sm">
-                      <span class="font-bold text-[#1E1B18]">ราคา: ${fmt(it.priceBaht)} บาท</span>
-                      <span class="font-bold text-[#8C6A10]">ค่าคอมฯ (${lvInfo.ratePercent}%): +${fmt(it.commissionBaht)} บาท</span>
+                      <span class="font-bold text-[#1E1B18]">ราคา: ${fmt(priceBaht)} บาท</span>
+                      <span class="font-bold text-[#8C6A10]">ค่าคอมฯ (${lvInfo.ratePercent}%): +${fmt(commissionBaht)} บาท</span>
                     </div>
 
                     <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-dashed border-[#C59B27]/25 text-xs text-[#5C544B]">
@@ -756,6 +782,10 @@
               </main>`;
           } else if (auctionStep === 'detail' && selectedAuctionItemId) {
             const item = auctions.find((i) => i.id === selectedAuctionItemId) || auctions[0];
+            const lvInfo = LEVELS.find((x) => x.level === item.level) || LEVELS[0];
+            const slotIdx = Number(item.slotIndex) || 0;
+            const priceBaht = lvInfo.slotPrices[slotIdx] ?? item.priceBaht;
+            const commissionBaht = Math.round((priceBaht * lvInfo.ratePercent) / 100);
             const itemLk = isAuctionItemLocked(ws, item);
             const isLiked = likedIds.includes(item.id);
             const displayLikes = (Number(item.likes) || 0) + (isLiked ? 1 : 0);
@@ -803,12 +833,12 @@
                     <div class="space-y-2.5">
                       <div class="bg-white border border-[#C59B27]/45 rounded-xl p-3.5">
                         <div class="text-xs text-[#5C544B]">ราคาเข้าร่วมประมูล</div>
-                        <div class="text-lg font-bold text-[#1E1B18] mt-0.5">${fmt(item.priceBaht)} บาท</div>
+                        <div class="text-lg font-bold text-[#1E1B18] mt-0.5">${fmt(priceBaht)} บาท</div>
                       </div>
 
                       <div class="bg-white border border-[#C59B27]/45 rounded-xl p-3.5">
-                        <div class="text-xs text-[#5C544B]">ค่าคอมมิชชั่น</div>
-                        <div class="text-lg font-bold text-[#8C6A10] mt-0.5">+${fmt(item.commissionBaht)} บาท</div>
+                        <div class="text-xs text-[#5C544B]">ค่าคอมมิชชั่น (${lvInfo.ratePercent}%)</div>
+                        <div class="text-lg font-bold text-[#8C6A10] mt-0.5">+${fmt(commissionBaht)} บาท</div>
                       </div>
 
                       <div class="bg-white border border-[#C59B27]/45 rounded-xl p-3.5">
@@ -1343,6 +1373,10 @@
         if (!confirmBidItemId) return '';
         const item = auctions.find((i) => i.id === confirmBidItemId);
         if (!item) return '';
+        const lvInfo = LEVELS.find((x) => x.level === item.level) || LEVELS[0];
+        const slotIdx = Number(item.slotIndex) || 0;
+        const priceBaht = lvInfo.slotPrices[slotIdx] ?? item.priceBaht;
+        const commissionBaht = Math.round((priceBaht * lvInfo.ratePercent) / 100);
         return `
           <div onclick="cancelConfirmBid()" class="fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
             <div onclick="event.stopPropagation()" class="w-full max-w-sm bg-white border-2 border-[#C59B27] rounded-2xl p-5 space-y-4 shadow-2xl text-center">
@@ -1350,8 +1384,8 @@
               <div class="bg-[#FAF8F5] border border-[#C59B27]/40 rounded-xl p-3 text-xs space-y-1 text-left">
                 <div class="font-bold text-sm text-[#1E1B18]">${item.titleTh}</div>
                 <div class="text-[#5C544B]">ศิลปิน: ${item.artistTh}</div>
-                <div class="pt-1 text-[#1E1B18]">ราคาเข้าร่วม: <b>${fmt(item.priceBaht)} บาท</b></div>
-                <div class="text-[#8C6A10]">ค่าคอมมิชชั่น: <b>+${fmt(item.commissionBaht)} บาท</b></div>
+                <div class="pt-1 text-[#1E1B18]">ราคาเข้าร่วม: <b>${fmt(priceBaht)} บาท</b></div>
+                <div class="text-[#8C6A10]">ค่าคอมมิชชั่น (${lvInfo.ratePercent}%): <b>+${fmt(commissionBaht)} บาท</b></div>
               </div>
               <div class="grid grid-cols-2 gap-2.5 pt-1">
                 <button
@@ -1678,8 +1712,13 @@
         const ws = normalizeWorkspace(currentUser.phone, workspaces[currentUser.phone]);
         workspaces[currentUser.phone] = ws;
         if (ws.suspended) return setToast('บัญชีของคุณถูกระงับการใช้งาน ไม่สามารถกดประมูลได้');
-        const item = auctions.find((i) => i.id === id);
-        if (!item) return;
+        const rawItem = auctions.find((i) => i.id === id);
+        if (!rawItem) return;
+        const lvInfo = LEVELS.find((x) => x.level === rawItem.level) || LEVELS[0];
+        const slotIdx = Number(rawItem.slotIndex) || 0;
+        const priceBaht = lvInfo.slotPrices[slotIdx] ?? rawItem.priceBaht;
+        const commissionBaht = Math.round((priceBaht * lvInfo.ratePercent) / 100);
+        const item = { ...rawItem, priceBaht, commissionBaht };
         if (isAuctionItemLocked(ws, item)) return setToast(`ราคานี้ (${fmt(item.priceBaht)} บาท) ถูกล็อกโดยระบบหลังบ้าน`);
         if (ws.totalBalanceBaht < item.priceBaht) return setToast('ยอดเงินทั้งหมดไม่เพียงพอ');
         const now = Date.now();
