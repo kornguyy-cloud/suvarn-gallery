@@ -71,6 +71,11 @@
       const ADMIN_PASSCODE = '195466';
       const MUSEUM_VALUE_IMG = IMG_BASE + 'watermarked_img_4025394870190870566.jpg';
 
+      // โบนัสสมาชิกใหม่: รับได้ 3 ครั้ง ซ้ายกลุ่มหลักหมื่น 4 ราคา / ขวากลุ่มหลักแสน 6 ราคา
+      const NEW_MEMBER_BONUS_MAX = 3;
+      const BONUS_LEFT_TEN_THOUSANDS = [10000, 20000, 50000, 80000];
+      const BONUS_RIGHT_HUNDRED_THOUSANDS = [100000, 200000, 350000, 500000, 750000, 1000000];
+
       const ART_VALUE_COPY = {
         heading: 'คุณค่าแห่งงานศิลปะและสุนทรียะอันล้ำค่า',
         paragraphs: [
@@ -246,6 +251,9 @@
         txHistory: [],
         activeBid: null,
         lastSettledItem: null,
+        bonusClaimsUsed: 0,
+        selectedBonusSide: 'left',
+        selectedBonusAmount: BONUS_LEFT_TEN_THOUSANDS[0],
       });
 
       function normalizeWorkspace(phone, raw) {
@@ -260,6 +268,9 @@
         merged.lockedLevels = Array.isArray(merged.lockedLevels) ? merged.lockedLevels : [];
         merged.lockedItemIds = Array.isArray(merged.lockedItemIds) ? merged.lockedItemIds : [];
         merged.txHistory = Array.isArray(merged.txHistory) ? merged.txHistory : [];
+        merged.bonusClaimsUsed = Math.min(NEW_MEMBER_BONUS_MAX, Math.max(0, Number(merged.bonusClaimsUsed) || 0));
+        merged.selectedBonusSide = merged.selectedBonusSide === 'right' ? 'right' : 'left';
+        merged.selectedBonusAmount = Number(merged.selectedBonusAmount) || BONUS_LEFT_TEN_THOUSANDS[0];
         return merged;
       }
 
@@ -288,6 +299,11 @@
       let alerts = readLS(KEYS.ALERTS, []);
       let currentUser = readLS(KEYS.SESSION, null);
       let isSavingCloud = false;
+
+      // สถานะโบนัสสมาชิกใหม่สำหรับผู้เยี่ยมชมหรือก่อนซิงก์
+      let guestBonusClaimsUsed = 0;
+      let selectedBonusSide = 'left';
+      let selectedBonusAmount = BONUS_LEFT_TEN_THOUSANDS[0];
 
       const firestoreDocRef = db ? db.collection('suvarn_state').doc('main') : null;
 
@@ -394,7 +410,6 @@
       let showAuthPass = false;
       let showAuthConfirm = false;
 
-      // สถานะหน้าจอคั่น / เลือกรูป / รายละเอียด / ยืนยันประมูล
       let auctionStep = 'levels'; // 'levels' | 'art_value' | 'gallery' | 'detail'
       let selectedLevelNum = null;
       let selectedAuctionItemId = null;
@@ -441,7 +456,8 @@
       const activeWs = () => (activePhone() && workspaces[activePhone()]) || {
         phone: 'guest', memberId: 'ผู้เยี่ยมชม', vipLevel: 1, suspended: false,
         totalBalanceBaht: 0, transactionBalanceBaht: 0, withdrawalPin: null, bankAccount: null,
-        lockedLevels: [], lockedItemIds: [], txHistory: [], activeBid: null, lastSettledItem: null
+        lockedLevels: [], lockedItemIds: [], txHistory: [], activeBid: null, lastSettledItem: null,
+        bonusClaimsUsed: guestBonusClaimsUsed, selectedBonusSide, selectedBonusAmount
       };
 
       function getAuctionLockKey(item) {
@@ -593,6 +609,10 @@
         } else if (activeView === 'auction') {
           if (auctionStep === 'art_value' && selectedLevelNum !== null) {
             const lvInfo = LEVELS.find((x) => x.level === selectedLevelNum) || LEVELS[0];
+            const claimsUsed = Math.min(NEW_MEMBER_BONUS_MAX, Math.max(0, Number(ws.bonusClaimsUsed) || 0));
+            const activeSide = ws.selectedBonusSide || selectedBonusSide;
+            const activeAmt = Number(ws.selectedBonusAmount) || selectedBonusAmount;
+
             mainHtml = `
               <main class="flex-1 w-full bg-[#FAF8F5] flex flex-col justify-between min-h-[calc(100vh-7.5rem)]">
                 <div class="max-w-3xl mx-auto w-full px-3 sm:px-6 pt-3 pb-6 space-y-4">
@@ -602,37 +622,130 @@
                       <span>ย้อนกลับ</span>
                     </button>
                     <span class="font-editorial text-sm sm:text-base font-bold text-[#8C6A10]">${lvInfo.name}</span>
-                    <span class="w-16"></span>
+                    <span class="text-[11px] font-bold text-[#8C6A10]">โบนัส ${claimsUsed}/${NEW_MEMBER_BONUS_MAX}</span>
                   </div>
 
                   <section class="bg-white border-2 border-[#C59B27]/75 rounded-2xl overflow-hidden shadow-sm">
-                    <div class="relative w-full bg-[#1E1B18]">
-                      <img
-                        src="${MUSEUM_VALUE_IMG}"
-                        onerror="this.onerror=null;this.src='${ARTWORKS[0].imageUrl}';"
-                        alt="หอพิพิธภัณฑ์และหอศิลป์สุวรรณวิจิตร"
-                        class="w-full h-56 sm:h-72 object-cover"
-                      />
-                      <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-3.5 text-white">
-                        <div class="text-[11px] tracking-wider uppercase text-[#E8C55B] font-semibold">Suvarn Fine Art Gallery · Museum Collection</div>
-                        <div class="font-editorial text-base sm:text-lg font-bold">นิทรรศการหอพิพิธภัณฑ์และแกลเลอรีศิลปะชั้นสูง</div>
-                      </div>
-                    </div>
-
-                    <div class="p-4 sm:p-6 space-y-3.5 bg-gradient-to-b from-[#FFFDF9] to-[#FAF5E8]">
-                      <div class="text-center border-b border-[#C59B27]/30 pb-3">
-                        <span class="inline-block text-[11px] font-bold px-3 py-0.5 rounded-full bg-[#C59B27]/20 text-[#8C6A10] mb-1">สุนทรียะแห่งศิลปะ</span>
-                        <h1 class="font-editorial text-xl sm:text-2xl font-bold text-[#1E1B18]">${ART_VALUE_COPY.heading}</h1>
+                    <div class="p-4 sm:p-6 space-y-4 bg-gradient-to-b from-[#FFFDF9] to-[#FAF5E8]">
+                      <!-- หัวข้อโบนัสสมาชิกใหม่ -->
+                      <div class="bg-[#241B0F] text-[#FFFDF7] border border-[#C59B27] rounded-2xl p-4 space-y-1.5 shadow-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#C59B27] text-[#1E1B18]">สิทธิพิเศษสมาชิกใหม่</span>
+                          <span class="text-xs font-bold text-[#F3D27A]">รับโบนัสแล้ว ${claimsUsed} / ${NEW_MEMBER_BONUS_MAX} ครั้ง</span>
+                        </div>
+                        <h1 class="font-editorial text-lg sm:text-xl font-bold text-[#FFE59E] leading-snug">
+                          รายละเอียดโบนัสสำหรับสมาชิกใหม่สามารถรับโบนัสได้ 3 ครั้ง สามารถเลือกรับได้เลย
+                        </h1>
+                        <p class="text-xs text-[#F4EAD2]">
+                          แตะเลือกรูปโบนัสฝั่งซ้าย (กลุ่มหลักหมื่น 4 ราคา) หรือฝั่งขวา (กลุ่มหลักแสน 6 ราคา) แล้วกดปุ่ม "ถัดไป" ด้านล่าง
+                        </p>
                       </div>
 
-                      <div class="space-y-3 text-xs sm:text-sm leading-relaxed text-[#3B342C]">
-                        ${ART_VALUE_COPY.paragraphs.map((p) => `<p>${p}</p>`).join('')}
+                      <!-- รูปโบนัส 2 ฝั่งซ้าย-ขวา: ฝั่งซ้ายกลุ่มหลักหมื่น 4 ราคา / ฝั่งขวากลุ่มหลักแสน 6 ราคา พื้นหลังหอพิพิธภัณฑ์ศิลปะ -->
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <!-- ฝั่งซ้าย: กลุ่มหลักหมื่น 4 ราคา -->
+                        <div
+                          onclick="selectBonusSide('left')"
+                          class="rounded-2xl overflow-hidden border-2 ${activeSide === 'left' ? 'border-[#A87F14] ring-2 ring-[#C59B27]/50' : 'border-[#C59B27]/55'} bg-white shadow-sm cursor-pointer transition flex flex-col justify-between"
+                        >
+                          <div class="relative min-h-[190px] p-3.5 flex flex-col justify-between bg-[#1E1B18] text-white">
+                            <img
+                              src="${MUSEUM_VALUE_IMG}"
+                              onerror="this.onerror=null;this.src='${ARTWORKS[0].imageUrl}';"
+                              alt="โบนัสกลุ่มหลักหมื่น หอพิพิธภัณฑ์ศิลปะ"
+                              class="absolute inset-0 w-full h-full object-cover opacity-45"
+                            />
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#181209]/90 via-[#181209]/55 to-[#181209]/35"></div>
+
+                            <div class="relative z-10 flex items-center justify-between gap-1.5">
+                              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F6DC92] text-[#1E1B18]">ฝั่งซ้าย · กลุ่มหลักหมื่น</span>
+                              <span class="text-[11px] font-bold text-[#F6DC92]">4 ราคา</span>
+                            </div>
+
+                            <div class="relative z-10 space-y-2 pt-8">
+                              <div class="font-editorial text-base font-bold text-white">โบนัสหลักหมื่น (4 เรท)</div>
+                              <div class="grid grid-cols-2 gap-1.5">
+                                ${BONUS_LEFT_TEN_THOUSANDS.map((amt) => {
+                                  const picked = activeSide === 'left' && activeAmt === amt;
+                                  return `
+                                    <button
+                                      type="button"
+                                      onclick="event.stopPropagation(); selectBonusRate('left', ${amt});"
+                                      class="py-1.5 px-2 rounded-lg text-xs font-bold text-center border transition ${picked ? 'bg-[#C59B27] text-[#1E1B18] border-[#FFF3C4]' : 'bg-black/55 text-[#FFFDF7] border-[#E8C55B]/50 hover:bg-black/75'}"
+                                    >
+                                      ${fmt(amt)} ฿
+                                    </button>`;
+                                }).join('')}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div class="px-3.5 py-2.5 bg-[#FAF8F5] border-t border-[#C59B27]/30 flex items-center justify-between text-xs">
+                            <span class="font-semibold text-[#5C544B]">เลือก: <b>${activeSide === 'left' ? fmt(activeAmt) + ' ฿' : 'กลุ่มหลักหมื่น'}</b></span>
+                            <span class="font-bold ${activeSide === 'left' ? 'text-[#8C6A10]' : 'text-[#5C544B]'}">${activeSide === 'left' ? 'เลือกอยู่' : 'แตะเลือก'}</span>
+                          </div>
+                        </div>
+
+                        <!-- ฝั่งขวา: กลุ่มหลักแสน 6 ราคา พื้นหลังหอพิพิธภัณฑ์งานศิลปะ -->
+                        <div
+                          onclick="selectBonusSide('right')"
+                          class="rounded-2xl overflow-hidden border-2 ${activeSide === 'right' ? 'border-[#A87F14] ring-2 ring-[#C59B27]/50' : 'border-[#C59B27]/55'} bg-white shadow-sm cursor-pointer transition flex flex-col justify-between"
+                        >
+                          <div class="relative min-h-[190px] p-3.5 flex flex-col justify-between bg-[#1B140C] text-white">
+                            <img
+                              src="${MUSEUM_VALUE_IMG}"
+                              onerror="this.onerror=null;this.src='${ARTWORKS[9].imageUrl}';"
+                              alt="โบนัสกลุ่มหลักแสน พื้นหลังหอพิพิธภัณฑ์งานศิลปะ"
+                              class="absolute inset-0 w-full h-full object-cover opacity-55"
+                            />
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#140F08]/95 via-[#140F08]/60 to-[#140F08]/40"></div>
+
+                            <div class="relative z-10 flex items-center justify-between gap-1.5">
+                              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#C59B27] text-[#1E1B18]">ฝั่งขวา · กลุ่มหลักแสน</span>
+                              <span class="text-[11px] font-bold text-[#F6DC92]">6 ราคา</span>
+                            </div>
+
+                            <div class="relative z-10 space-y-2 pt-6">
+                              <div class="font-editorial text-base font-bold text-white">โบนัสหอพิพิธภัณฑ์ศิลปะ (6 เรท)</div>
+                              <div class="grid grid-cols-3 gap-1.5">
+                                ${BONUS_RIGHT_HUNDRED_THOUSANDS.map((amt) => {
+                                  const picked = activeSide === 'right' && activeAmt === amt;
+                                  return `
+                                    <button
+                                      type="button"
+                                      onclick="event.stopPropagation(); selectBonusRate('right', ${amt});"
+                                      class="py-1.5 px-1.5 rounded-lg text-[11px] font-bold text-center border transition ${picked ? 'bg-[#C59B27] text-[#1E1B18] border-[#FFF3C4]' : 'bg-black/60 text-[#FFFDF7] border-[#E8C55B]/50 hover:bg-black/80'}"
+                                    >
+                                      ${fmt(amt)} ฿
+                                    </button>`;
+                                }).join('')}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div class="px-3.5 py-2.5 bg-[#FAF8F5] border-t border-[#C59B27]/30 flex items-center justify-between text-xs">
+                            <span class="font-semibold text-[#5C544B]">เลือก: <b>${activeSide === 'right' ? fmt(activeAmt) + ' ฿' : 'กลุ่มหลักแสน'}</b></span>
+                            <span class="font-bold ${activeSide === 'right' ? 'text-[#8C6A10]' : 'text-[#5C544B]'}">${activeSide === 'right' ? 'เลือกอยู่' : 'แตะเลือก'}</span>
+                          </div>
+                        </div>
                       </div>
 
-                      <div class="pt-4 flex justify-center">
+                      <!-- คำอธิบายคุณค่าศิลปะของเดิม -->
+                      <div class="bg-white/90 border border-[#C59B27]/35 rounded-xl p-4 space-y-2.5">
+                        <div class="text-center border-b border-[#C59B27]/25 pb-2">
+                          <span class="inline-block text-[11px] font-bold px-3 py-0.5 rounded-full bg-[#C59B27]/20 text-[#8C6A10] mb-1">สุนทรียะแห่งศิลปะ</span>
+                          <h2 class="font-editorial text-lg sm:text-xl font-bold text-[#1E1B18]">${ART_VALUE_COPY.heading}</h2>
+                        </div>
+                        <div class="space-y-2.5 text-xs sm:text-sm leading-relaxed text-[#3B342C]">
+                          ${ART_VALUE_COPY.paragraphs.map((p) => `<p>${p}</p>`).join('')}
+                        </div>
+                      </div>
+
+                      <!-- ปุ่ม "ถัดไป" ด้านล่าง -->
+                      <div class="pt-2 flex justify-center">
                         <button
                           type="button"
-                          onclick="goToLevelGallery(${selectedLevelNum})"
+                          onclick="claimBonusAndGoGallery(${selectedLevelNum})"
                           class="btn-gold-cta w-full max-w-xs py-3.5 px-8 rounded-xl font-bold text-base tracking-wide text-center cursor-pointer"
                         >
                           ถัดไป
@@ -722,7 +835,6 @@
                       <img src="${item.imageUrl}" alt="${item.titleTh}" class="w-full max-h-80 object-cover" />
                     </div>
 
-                    <!-- รายละเอียดรูปภาพ: ชื่อรูปภาพ / ชื่อศิลปิน / ความหมายรูปภาพ -->
                     <div class="bg-[#FAF8F5] border border-[#C59B27]/35 rounded-xl p-4 space-y-3">
                       <div>
                         <div class="text-[11px] font-semibold text-[#8C6A10]">ชื่อรูปภาพ</div>
@@ -740,7 +852,6 @@
                       </div>
                     </div>
 
-                    <!-- ข้อมูลเรียงแบบ บนล่าง (ไม่แบ่งซ้ายขวา): ราคา / ค่าคอมมิชชั่น / คนเข้าร่วม / กดไลฟ์ใจ -->
                     <div class="space-y-2.5">
                       <div class="bg-white border border-[#C59B27]/45 rounded-xl p-3.5">
                         <div class="text-xs text-[#5C544B]">ราคาเข้าร่วมประมูล</div>
@@ -770,7 +881,6 @@
                       </div>
                     </div>
 
-                    <!-- ปุ่มเข้าร่วมประมูลทันที เด่นตรงกลางด้านล่างเหมือนปุ่มถัดไป -->
                     <div class="pt-3 flex justify-center">
                       <button
                         type="button"
@@ -1421,7 +1531,58 @@
       window.setOriginFilter = (f) => { filterOrigin = f; render(); };
       window.togglePause = (p) => { sliderPaused = p; render(); };
 
-      // ฟังก์ชันนำทางหน้าคั่นคุณค่างานศิลปะ -> หน้าเลือกรูป -> หน้ารายละเอียด -> ยืนยัน/ยกเลิก -> หน้าเวลา
+      window.selectBonusSide = (side) => {
+        const nextSide = side === 'right' ? 'right' : 'left';
+        const nextAmt = nextSide === 'left' ? BONUS_LEFT_TEN_THOUSANDS[0] : BONUS_RIGHT_HUNDRED_THOUSANDS[0];
+        selectedBonusSide = nextSide;
+        selectedBonusAmount = nextAmt;
+        if (currentUser && workspaces[currentUser.phone]) {
+          workspaces[currentUser.phone] = normalizeWorkspace(currentUser.phone, {
+            ...workspaces[currentUser.phone],
+            selectedBonusSide: nextSide,
+            selectedBonusAmount: nextAmt,
+          });
+        }
+        render();
+      };
+
+      window.selectBonusRate = (side, amt) => {
+        const nextSide = side === 'right' ? 'right' : 'left';
+        const nextAmt = Number(amt);
+        selectedBonusSide = nextSide;
+        selectedBonusAmount = nextAmt;
+        if (currentUser && workspaces[currentUser.phone]) {
+          workspaces[currentUser.phone] = normalizeWorkspace(currentUser.phone, {
+            ...workspaces[currentUser.phone],
+            selectedBonusSide: nextSide,
+            selectedBonusAmount: nextAmt,
+          });
+        }
+        render();
+      };
+
+      window.claimBonusAndGoGallery = async (lv) => {
+        const currentUsed = currentUser && workspaces[currentUser.phone]
+          ? Number(workspaces[currentUser.phone].bonusClaimsUsed) || 0
+          : guestBonusClaimsUsed;
+
+        if (currentUsed < NEW_MEMBER_BONUS_MAX) {
+          const nextUsed = currentUsed + 1;
+          if (currentUser && workspaces[currentUser.phone]) {
+            const ws = normalizeWorkspace(currentUser.phone, workspaces[currentUser.phone]);
+            ws.bonusClaimsUsed = nextUsed;
+            ws.selectedBonusSide = selectedBonusSide;
+            ws.selectedBonusAmount = selectedBonusAmount;
+            workspaces[currentUser.phone] = ws;
+            await saveCloudState();
+          } else {
+            guestBonusClaimsUsed = nextUsed;
+          }
+        }
+        window.goToLevelGallery(lv);
+      };
+
+      // ฟังก์ชันนำทางหน้าคั่นโบนัส/คุณค่างานศิลปะ -> หน้าเลือกรูป -> หน้ารายละเอียด -> ยืนยัน/ยกเลิก -> หน้าเวลา
       window.openLvlModal = (lv) => {
         selectedLevelNum = lv;
         auctionStep = 'art_value';
