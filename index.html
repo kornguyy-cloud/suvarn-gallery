@@ -74,12 +74,19 @@
       const IMG_BASE = './';
       const LINE_URL = 'https://lin.ee/n2l2Qqx';
       const ADMIN_PASSCODE = '195466';
-      const BONUS_IMG_TEN_THOUSANDS = IMG_BASE + 'watermarked_img_8715090673480471050.jpg';
-      const BONUS_IMG_HUNDRED_THOUSANDS = IMG_BASE + 'watermarked_img_3024738647567418483.jpg';
 
       const NEW_MEMBER_BONUS_MAX = 3;
       const BONUS_LEFT_TEN_THOUSANDS = [10000, 20000, 50000, 80000];
       const BONUS_RIGHT_HUNDRED_THOUSANDS = [100000, 200000, 300000, 500000, 800000, 1000000];
+
+      const HUNDRED_THOUSAND_BONUS_LIST = [
+        { topup: 100000, bonus: 10888 },
+        { topup: 200000, bonus: 22888 },
+        { topup: 300000, bonus: 35888 },
+        { topup: 500000, bonus: 62888 },
+        { topup: 800000, bonus: 108888 },
+        { topup: 1000000, bonus: 148888 },
+      ];
 
       const ART_VALUE_COPY = {
         heading: 'คุณค่าแห่งงานศิลปะและสุนทรียะอันล้ำค่า',
@@ -615,6 +622,14 @@
             const lvInfo = LEVELS.find((x) => x.level === selectedLevelNum) || LEVELS[0];
             const claimsUsed = Math.min(NEW_MEMBER_BONUS_MAX, Math.max(0, Number(ws.bonusClaimsUsed) || 0));
 
+            const hundredBonusRows = HUNDRED_THOUSAND_BONUS_LIST.map((row) => `
+              <div class="py-1.5 text-sm sm:text-base font-bold text-[#1E1B18] tracking-wide">
+                <span>เติมเงิน ${fmt(row.topup)} THB</span>
+                <span class="mx-1.5 text-[#8C6A10]">·</span>
+                <span class="text-[#8C6A10]">+ โบนัสทันที ${fmt(row.bonus)} บาท</span>
+              </div>
+            `).join('');
+
             mainHtml = `
               <main class="flex-1 w-full bg-[#FAF8F5] flex flex-col justify-between min-h-[calc(100vh-7.5rem)]">
                 <div class="max-w-3xl mx-auto w-full px-3 sm:px-6 pt-3 pb-6 space-y-4">
@@ -628,7 +643,7 @@
                   </div>
 
                   <section class="bg-white border-2 border-[#C59B27]/75 rounded-2xl overflow-hidden shadow-sm">
-                    <div class="p-4 sm:p-6 space-y-4 bg-gradient-to-b from-[#FFFDF9] to-[#FAF5E8]">
+                    <div class="p-4 sm:p-6 space-y-5 bg-gradient-to-b from-[#FFFDF9] to-[#FAF5E8]">
                       <div class="bg-[#241B0F] text-[#FFFDF7] border border-[#C59B27] rounded-2xl p-4 space-y-1.5 shadow-xs">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                           <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#C59B27] text-[#1E1B18]">สิทธิพิเศษสมาชิกใหม่</span>
@@ -652,25 +667,14 @@
                         </div>
                       </div>
 
-                      <div class="space-y-3.5 pointer-events-none select-none">
-                        <div class="rounded-2xl overflow-hidden border-2 border-[#C59B27]/60 bg-white shadow-sm">
-                          <img
-                            src="${BONUS_IMG_TEN_THOUSANDS}"
-                            alt="รายละเอียดโบนัสสมาชิกใหม่กลุ่มหลักหมื่น หอศิลป์สุวรรณวิจิตร"
-                            class="w-full h-auto object-contain block"
-                          />
+                      <div class="py-3 px-2 text-center select-none pointer-events-none space-y-1">
+                        <div class="font-editorial text-base sm:text-lg font-bold text-[#8C6A10] pb-1">
+                          รายละเอียดโบนัสกลุ่มหลักแสน
                         </div>
-
-                        <div class="rounded-2xl overflow-hidden border-2 border-[#C59B27]/60 bg-white shadow-sm">
-                          <img
-                            src="${BONUS_IMG_HUNDRED_THOUSANDS}"
-                            alt="รายละเอียดโบนัสสมาชิกใหม่กลุ่มหลักแสน หอศิลป์สุวรรณวิจิตร"
-                            class="w-full h-auto object-contain block"
-                          />
-                        </div>
+                        ${hundredBonusRows}
                       </div>
 
-                      <div class="pt-2 flex justify-center">
+                      <div class="pt-1 flex justify-center">
                         <button
                           type="button"
                           onclick="claimBonusAndGoGallery(${selectedLevelNum})"
