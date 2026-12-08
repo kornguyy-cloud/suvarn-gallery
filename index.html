@@ -718,11 +718,10 @@
               .sort((a, b) => (Number(a.slotIndex) || 0) - (Number(b.slotIndex) || 0) || (Number(a.priceBaht) || 0) - (Number(b.priceBaht) || 0));
 
             const verticalCards = items.map((it, idx) => {
-              const itemLk = isAuctionItemLocked(ws, it);
               const priceBaht = lvInfo.slotPrices[idx] ?? it.priceBaht;
               const commissionBaht = Math.round((priceBaht * lvInfo.ratePercent) / 100);
               return `
-                <div class="bg-white border ${itemLk ? 'border-red-300/80 opacity-90' : 'border-[#C59B27]/60'} rounded-2xl p-3.5 space-y-2.5 shadow-sm">
+                <div class="bg-white border border-[#C59B27]/60 rounded-2xl p-3.5 space-y-2.5 shadow-sm">
                   <div class="flex justify-between items-center text-xs">
                     <span class="font-bold text-[#8C6A10]">ภาพที่ ${idx + 1}/${items.length} · ${lvInfo.motif}</span>
                     <span class="text-[11px] font-semibold text-[#5C544B]">${lvInfo.name}</span>
@@ -735,7 +734,6 @@
                     class="relative block w-full overflow-hidden rounded-xl border border-[#C59B27]/40 bg-[#FAF8F5] cursor-pointer text-left"
                   >
                     <img src="${it.imageUrl}" alt="${escHtml(it.titleTh)}" class="w-full h-48 sm:h-56 object-cover block" />
-                    ${itemLk ? `<span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-red-600/90 text-white text-[11px] font-bold">ถูกล็อกโดยหลังบ้าน</span>` : ''}
                   </button>
 
                   <div class="pt-0.5 space-y-2">
@@ -866,7 +864,7 @@
                         ${itemLk || hasBid ? 'disabled' : ''}
                         class="btn-gold-cta disabled:bg-[#EBE6DF] disabled:border-[#D4CEC3] disabled:text-[#7A7267] disabled:shadow-none w-full max-w-xs py-3.5 px-6 rounded-xl font-bold text-base tracking-wide text-center cursor-pointer"
                       >
-                        ${itemLk ? 'รายการนี้ถูกล็อกโดยหลังบ้าน' : hasBid ? 'มีรายการกำลังนับถอยหลังอยู่' : 'เข้าร่วมประมูลทันที'}
+                        ${itemLk ? 'หมดเวลาเข้าร่วมประมูล' : hasBid ? 'มีรายการกำลังนับถอยหลังอยู่' : 'เข้าร่วมประมูลทันที'}
                       </button>
                     </div>
                   </section>
@@ -1719,7 +1717,7 @@
         const priceBaht = lvInfo.slotPrices[slotIdx] ?? rawItem.priceBaht;
         const commissionBaht = Math.round((priceBaht * lvInfo.ratePercent) / 100);
         const item = { ...rawItem, priceBaht, commissionBaht };
-        if (isAuctionItemLocked(ws, item)) return setToast(`ราคานี้ (${fmt(item.priceBaht)} บาท) ถูกล็อกโดยระบบหลังบ้าน`);
+        if (isAuctionItemLocked(ws, item)) return setToast('หมดเวลาเข้าร่วมประมูล');
         if (ws.totalBalanceBaht < item.priceBaht) return setToast('ยอดเงินทั้งหมดไม่เพียงพอ');
         const now = Date.now();
         ws.totalBalanceBaht -= item.priceBaht;
